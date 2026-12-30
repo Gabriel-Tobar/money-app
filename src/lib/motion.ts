@@ -7,7 +7,7 @@ const FORMATOS: [string, Motion['tipo']][] = [
   ['json', 'lottie'], ['webm', 'video'], ['mp4', 'video'], ['gif', 'imagem'], ['webp', 'imagem'], ['svg', 'imagem'], ['png', 'imagem'],
 ];
 
-/** Procura public/motion/carregamento.(json|webm|mp4|gif|webp|svg|png). Sem arquivo, aparece a roseta provisória. */
+/** Procura public/motion/carregamento.(json|webm|mp4|gif|webp|svg|png). Sem arquivo, aparece a moeda do Money. */
 export function encontrarMotion(): Motion | null {
   for (const [extensao, tipo] of FORMATOS) {
     const arquivo = path.join(process.cwd(), 'public', 'motion', `carregamento.${extensao}`);

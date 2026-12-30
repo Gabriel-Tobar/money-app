@@ -46,6 +46,10 @@
   --aviso-acao: #a5e6d3;
   --brilho: 104 212 180;
   --ondas: url('/marca/ondas-verde.svg');
+  --moeda: #0d6b55;
+  --moeda-luz: #a9efd9;
+  --moeda-linha: #0b5c4a;
+  --moeda-sombra: #0a2a20;
   --vidro: rgb(255 255 255 / .88);
   --sombra-alta: 0 12px 48px rgb(19 35 29 / .18), 0 2px 8px rgb(19 35 29 / .08);
   --texto: var(--fonte-texto), Onest, 'Segoe UI', system-ui, sans-serif;
@@ -96,6 +100,10 @@
   --aviso-acao: #0b5c4a;
   --brilho: 18 122 94;
   --ondas: url('/marca/ondas-clara.svg');
+  --moeda: #0f7f65;
+  --moeda-luz: #b4f5e0;
+  --moeda-linha: #5fd3b0;
+  --moeda-sombra: #000000;
   --vidro: rgb(21 32 28 / .88);
   --sombra-alta: 0 12px 48px rgb(0 0 0 / .55), 0 2px 8px rgb(0 0 0 / .4);
 }
@@ -259,11 +267,31 @@ textarea.entrada { height: auto; min-height: 72px; padding: 10px 12px; resize: v
 .carregamento-motion > * { max-width: 100%; max-height: 100%; }
 .carregamento-motion video, .carregamento-motion img, .carregamento-motion .lottie { width: 100%; height: 100%; object-fit: contain; }
 .carregamento p { color: var(--tinta-2); font-weight: 500; }
-.roseta { position: relative; width: 190px; height: 190px; color: var(--verde); }
-.roseta i { position: absolute; inset: 0; background: currentColor; mask: center / contain no-repeat; animation: girar 14s linear infinite; }
-.roseta i:first-child { mask-image: url('/marca/roseta-fora.svg'); }
-.roseta i:last-child { mask-image: url('/marca/roseta-dentro.svg'); color: var(--entrada); animation-duration: 9s; animation-direction: reverse; }
-@keyframes girar { to { transform: rotate(360deg); } }
+
+/* ───────── Moeda: abertura, entrada e espera ───────── */
+.palco { position: fixed; inset: 0; z-index: 80; overflow: hidden; }
+.palco canvas, .palco-da-espera canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.palco > .simbolo { position: absolute; left: 0; top: 0; color: var(--verde); opacity: 0; }
+.cortina { position: absolute; inset: 0; background: var(--papel); }
+
+/* Vem escondida do servidor. Quem liga é o script do layout, antes da primeira pintura. */
+.abertura { display: none; }
+[data-abertura] .abertura { display: block; animation: desistir .3s 12s forwards; }
+/* Se o JavaScript falhar, a cortina sai sozinha e a página continua utilizável. */
+@keyframes desistir { to { opacity: 0; visibility: hidden; } }
+.abertura-palavra { position: absolute; left: 0; top: 0; transform-origin: 0 0; font-weight: 700; line-height: 1; letter-spacing: -.02em; white-space: nowrap; color: var(--verde); }
+.abertura-palavra span { display: inline-block; visibility: hidden; }
+
+.entrada-no-sistema .cortina { opacity: 0; }
+.frase { position: absolute; left: 0; right: 0; top: calc(var(--chao) + clamp(26px, 5vh, 52px)); visibility: hidden; text-align: center; font-size: clamp(38px, 6.4vw, 76px); font-weight: 700; line-height: 1.04; letter-spacing: -.04em; }
+.frase > span { display: block; }
+.frase > span + span { color: var(--verde); }
+.frase i { display: inline-block; font-style: normal; opacity: 0; }
+.frase i + i { margin-left: .24em; }
+
+.espera { position: fixed; inset: 0 0 0 248px; z-index: 30; pointer-events: none; background: radial-gradient(circle, var(--papel) 100px, color-mix(in srgb, var(--papel) 80%, transparent) 340px); animation: aparecer .18s; transition: opacity .2s; }
+.espera[data-saindo] { opacity: 0; }
+.palco-da-espera { position: absolute; inset: 0; }
 
 @media (max-width: 640px) {
   .janela { width: 100vw; max-width: none; max-height: calc(100dvh - 24px); margin: auto 0 0; border-width: 1px 0 0; }
@@ -272,7 +300,7 @@ textarea.entrada { height: auto; min-height: 72px; padding: 10px 12px; resize: v
   .janela-topo { padding-left: 16px; }
   .entrada { font-size: 16px; }
 }
-@media (max-width: 860px) { .avisos { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+@media (max-width: 860px) { .espera { inset: 60px 0 calc(64px + env(safe-area-inset-bottom)); } .avisos { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

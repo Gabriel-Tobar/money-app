@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { um } from '@/banco/conexao';
 import { cartoes, categorias, contas, faturas, historicoDeCategorias, pendentes } from '@/banco/consultas';
+import { EsperaProvider } from '@/componentes/espera';
 import { LancamentoProvider } from '@/componentes/lancamento';
 import { Menu } from '@/componentes/menu';
 import { hoje, somarDias } from '@/lib/datas';
@@ -27,8 +28,10 @@ export default async function Painel({ children }: { children: ReactNode }) {
   return (
     <LancamentoProvider dados={dados}>
       <div className="painel">
-        <Menu nome={u.nome} email={u.email} atrasados={atrasados} />
-        <main className="conteudo">{children}</main>
+        <EsperaProvider>
+          <Menu nome={u.nome} email={u.email} atrasados={atrasados} />
+          <main className="conteudo">{children}</main>
+        </EsperaProvider>
       </div>
     </LancamentoProvider>
   );

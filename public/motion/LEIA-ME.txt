@@ -1,5 +1,8 @@
 MOTION DA TELA DE CARREGAMENTO
 
+O Money já vem com o motion da moeda, desenhado pelo próprio sistema. Esta pasta é só para trocar
+a tela que aparece depois do login por um arquivo seu.
+
 Coloque aqui o seu arquivo com o nome "carregamento" e um destes formatos:
 
   carregamento.json   (Lottie, exportado do After Effects ou LottieFiles)
@@ -10,7 +13,7 @@ Coloque aqui o seu arquivo com o nome "carregamento" e um destes formatos:
   carregamento.svg
   carregamento.png
 
-Só isso: ele substitui a roseta provisória na próxima vez que alguém entrar.
+Só isso: ele substitui a moeda e as frases na próxima vez que alguém entrar.
 Se o Lottie vier com uma pasta "images", coloque a pasta aqui também.
-Se o arquivo estiver com defeito, a roseta continua aparecendo.
-Para mudar quanto tempo a tela fica aberta, edite DURACAO_MINIMA em src/componentes/carregamento.tsx.
+Se o arquivo estiver com defeito, a moeda continua aparecendo.
+Para mudar quanto tempo a tela do seu arquivo fica aberta, edite DURACAO_MINIMA em src/componentes/carregamento.tsx.

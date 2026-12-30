@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
+import { Abertura } from '@/componentes/abertura';
 import { AvisosProvider } from '@/componentes/avisos';
 import { CarregamentoProvider } from '@/componentes/carregamento';
 import { TextosProvider } from '@/componentes/textos';
+import { ANTES_DE_PINTAR } from '@/lib/abertura';
 import { encontrarMotion } from '@/lib/motion';
 import { preferencias, textos } from '@/lib/preferencias';
 import './globals.css';
@@ -30,8 +32,10 @@ export const dynamic = 'force-dynamic';
 export default async function Raiz({ children }: { children: ReactNode }) {
   const { tema, idioma } = await preferencias();
   return (
-    <html lang={idioma === 'pt' ? 'pt-BR' : idioma} data-tema={tema} className={`${texto.variable} ${leitura.variable}`}>
+    <html lang={idioma === 'pt' ? 'pt-BR' : idioma} data-tema={tema} className={`${texto.variable} ${leitura.variable}`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: ANTES_DE_PINTAR }} /></head>
       <body>
+        <Abertura />
         <TextosProvider idioma={idioma}>
           <AvisosProvider>
             <CarregamentoProvider motion={encontrarMotion()}>{children}</CarregamentoProvider>

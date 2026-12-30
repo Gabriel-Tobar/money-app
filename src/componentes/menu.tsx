@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useRef, type PointerEvent } from 'react';
 import { sair } from '@/acoes/sessao';
 import type { Chave } from '@/lib/idioma';
+import { EsperaDoLink } from './espera';
 import { useLancamento } from './lancamento';
 import { useTextos } from './textos';
 
@@ -49,6 +50,7 @@ export function Menu({ nome, email, atrasados }: { nome: string; email: string; 
         <I size={19} strokeWidth={1.8} aria-hidden />
         {t(chave)}
         {href === '/vencimentos' && atrasados > 0 && <b title={t('{n} em atraso', { n: atrasados })}>{atrasados}</b>}
+        <EsperaDoLink />
       </Link>
     </li>
   );
@@ -60,10 +62,10 @@ export function Menu({ nome, email, atrasados }: { nome: string; email: string; 
   );
   const naBarra = ({ href, nome: chave, icone: I }: Item) => (
     <Link href={href} aria-current={caminho === href ? 'page' : undefined}>
-      <I size={21} strokeWidth={1.8} aria-hidden />{t(chave)}{href === '/vencimentos' && atrasados > 0 && <b aria-label={t('{n} em atraso', { n: atrasados })}>{atrasados}</b>}
+      <I size={21} strokeWidth={1.8} aria-hidden />{t(chave)}{href === '/vencimentos' && atrasados > 0 && <b aria-label={t('{n} em atraso', { n: atrasados })}>{atrasados}</b>}<EsperaDoLink />
     </Link>
   );
-  const marca = <Link href="/inicio" className="marca"><span className="simbolo" />Money</Link>;
+  const marca = <Link href="/inicio" className="marca"><EsperaDoLink /><span className="simbolo" />Money</Link>;
 
   return (
     <>

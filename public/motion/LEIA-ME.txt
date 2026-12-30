@@ -1,0 +1,16 @@
+MOTION DA TELA DE CARREGAMENTO
+
+Coloque aqui o seu arquivo com o nome "carregamento" e um destes formatos:
+
+  carregamento.json   (Lottie, exportado do After Effects ou LottieFiles)
+  carregamento.webm   (vídeo, aceita fundo transparente)
+  carregamento.mp4
+  carregamento.gif
+  carregamento.webp
+  carregamento.svg
+  carregamento.png
+
+Só isso: ele substitui a roseta provisória na próxima vez que alguém entrar.
+Se o Lottie vier com uma pasta "images", coloque a pasta aqui também.
+Se o arquivo estiver com defeito, a roseta continua aparecendo.
+Para mudar quanto tempo a tela fica aberta, edite DURACAO_MINIMA em src/componentes/carregamento.tsx.

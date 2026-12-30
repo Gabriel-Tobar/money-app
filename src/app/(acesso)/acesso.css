@@ -1,0 +1,21 @@
+.acesso { position: relative; min-height: 100dvh; display: grid; place-items: center; padding: 32px 16px; overflow: hidden; isolation: isolate; }
+.brilho { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--papel); pointer-events: none; }
+/* Gradientes em vez de filter: blur(): o desfoque é o mesmo e o fundo continua leve em qualquer máquina. */
+.mancha { position: absolute; left: 0; top: 0; will-change: transform;
+  background: radial-gradient(closest-side, rgb(var(--brilho) / .8), rgb(var(--brilho) / .7) 22%, rgb(var(--brilho) / .43) 46%, rgb(var(--brilho) / .17) 70%, rgb(var(--brilho) / .05) 87%, transparent); }
+.mancha.longe { width: 860px; height: 860px; margin: -430px; opacity: .5; }
+.mancha.meio { width: 660px; height: 660px; margin: -330px; opacity: .6; }
+.mancha.perto { width: 480px; height: 480px; margin: -240px; }
+.lente { position: absolute; left: 0; top: 0; width: 760px; height: 760px; margin: -380px; overflow: hidden; mask-image: radial-gradient(closest-side, #000 20%, transparent); will-change: transform; }
+.gravado { position: absolute; left: 380px; top: 380px; width: 100vw; height: 100vh; background: var(--ondas) center / cover no-repeat; opacity: .34; will-change: transform; }
+
+.acesso-caixa { width: min(432px, 100%); padding: 32px 32px 26px; border: 1px solid var(--linha-forte); background: var(--vidro); backdrop-filter: blur(14px); box-shadow: 0 24px 70px rgb(8 40 30 / .16); }
+.acesso-caixa .marca { font-size: 26px; }
+.acesso-caixa .marca .simbolo { width: 34px; height: 34px; }
+.acesso-caixa h1 { margin: 20px 0 18px; font-size: 25px; letter-spacing: -.02em; }
+.acesso-caixa .segmentos { margin-bottom: 20px; }
+.acesso-caixa .botao-primario { width: 100%; min-height: 48px; font-size: 16px; margin-top: 4px; }
+.acesso-legal { margin-top: 16px; text-align: center; font-size: 13.5px; color: var(--tinta-2); }
+.acesso-legal a { color: var(--tinta); font-weight: 550; text-decoration-color: var(--linha-forte); text-underline-offset: 3px; }
+.acesso-legal a:hover { text-decoration-color: currentColor; }
+@media (max-width: 480px) { .acesso-caixa { padding: 24px 20px 20px; } }

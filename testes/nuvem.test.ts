@@ -22,7 +22,7 @@ function deposito() {
     async ler(versao: string | null) {
       d.leituras++;
       await new Promise((r) => setTimeout(r, 2));
-      // Como o Blob, às vezes ainda responde com a versão de antes.
+      // Um depósito atrasado ainda responde com a versão de antes.
       if (d.atrasadas > 0) {
         d.atrasadas--;
         if (!d.anterior) return null;

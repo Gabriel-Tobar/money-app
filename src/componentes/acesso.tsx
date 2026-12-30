@@ -62,7 +62,7 @@ export function Entrar() {
     <>
       <h1>{t('Entre na sua conta')}</h1>
       <Abas atual="entrar" />
-      <form className="campos" noValidate onSubmit={enviar(entrar, abrir)}>
+      <form className="campos" noValidate onSubmit={enviar(entrar, abrir, true)}>
         <Campo nome="email" rotulo={t('E-mail')} erro={erro}>
           {(p) => <input {...p} className="entrada" type="email" autoComplete="email" autoFocus />}
         </Campo>
@@ -102,7 +102,7 @@ export function CriarConta() {
     <>
       <h1>{t('Crie sua conta')}</h1>
       <Abas atual="criar" />
-      <form ref={form} className="campos" noValidate onSubmit={enviar(criarConta, abrir)} onChange={guardar}>
+      <form ref={form} className="campos" noValidate onSubmit={enviar(criarConta, abrir, true)} onChange={guardar}>
         <Campo nome="nome" rotulo={t('Nome')} erro={erro}>
           {(p) => <input {...p} className="entrada" autoComplete="name" autoFocus />}
         </Campo>

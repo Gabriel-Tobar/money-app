@@ -11,7 +11,7 @@ export type Deposito = {
 // Por quanto tempo uma conferência vale para leitura. Quem acabou de salvar não espera: veja `minimo`.
 export const CONFIANCA = 60_000;
 const TENTATIVAS = 5;
-// O depósito pode responder por instantes com o arquivo de antes. Soma de 1,5 segundo de paciência.
+// O Blob promete a versão mais nova. Se um dia responder com uma antiga, pergunta de novo por até 1,5 segundo.
 const ESPERAS = [100, 200, 400, 800];
 
 /**

@@ -2,7 +2,7 @@
 
 import { X } from 'lucide-react';
 import { unstable_rethrow } from 'next/navigation';
-import { useEffect, useId, useRef, useState, useTransition, type FormEvent, type ReactNode } from 'react';
+import { startTransition, useEffect, useId, useRef, useState, useTransition, type FormEvent, type ReactNode } from 'react';
 import type { Resultado } from '@/lib/campos';
 import { CORES } from '@/banco/padroes';
 import { NOMES_DOS_ICONES } from '@/lib/icones';
@@ -12,6 +12,14 @@ import { useTextos } from './textos';
 
 type Erro = { erro: string; campo?: string };
 
+type Opcoes<T> = {
+  aoConcluir?: (dados?: T) => void;
+  desfazer?: () => Promise<Resultado>;
+  errosEmAviso?: boolean;
+  /** Conclui assim que a resposta chega, sem esperar a página atualizada. */
+  naHora?: boolean;
+};
+
 /** Roda uma ação do servidor cuidando de espera, erro e aviso. */
 export function useAcao() {
   const { t } = useTextos();
@@ -19,7 +27,7 @@ export function useAcao() {
   const [erro, setErro] = useState<Erro | null>(null);
   const avisar = useAvisos();
 
-  function executar<T>(acao: () => Promise<Resultado<T>>, opcoes: { aoConcluir?: (dados?: T) => void; desfazer?: () => Promise<Resultado>; errosEmAviso?: boolean } = {}) {
+  function executar<T>(acao: () => Promise<Resultado<T>>, opcoes: Opcoes<T> = {}) {
     setErro(null);
     iniciar(async () => {
       let r: Resultado<T>;
@@ -34,17 +42,23 @@ export function useAcao() {
         else setErro({ erro: t(r.erro, r.troca), campo: r.campo });
         return;
       }
-      if (r.mensagem) {
-        const { desfazer } = opcoes;
-        avisar(t(r.mensagem, r.troca), desfazer && { acao: { rotulo: t('Desfazer'), fazer: () => executar(desfazer, { errosEmAviso: true }) } });
-      }
-      opcoes.aoConcluir?.(r.dados);
+      const concluir = () => {
+        if (r.ok && r.mensagem) {
+          const { desfazer } = opcoes;
+          avisar(t(r.mensagem, r.troca), desfazer && { acao: { rotulo: t('Desfazer'), fazer: () => executar(desfazer, { errosEmAviso: true }) } });
+        }
+        if (r.ok) opcoes.aoConcluir?.(r.dados);
+      };
+      // A página atualizada chega um pouco depois da resposta, e mais ainda se outra pessoa estiver salvando.
+      // Aviso e fechamento da janela esperam por ela: "Cartão criado" só aparece com o cartão já na lista.
+      if (opcoes.naHora) concluir();
+      else startTransition(concluir);
     });
   }
-  const enviar = <T,>(acao: (fd: FormData) => Promise<Resultado<T>>, aoConcluir?: (dados?: T) => void) => (e: FormEvent<HTMLFormElement>) => {
+  const enviar = <T,>(acao: (fd: FormData) => Promise<Resultado<T>>, aoConcluir?: (dados?: T) => void, naHora?: boolean) => (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    executar(() => acao(fd), { aoConcluir });
+    executar(() => acao(fd), { aoConcluir, naHora });
   };
   return { pendente, erro, executar, enviar, limparErro: () => setErro(null) };
 }

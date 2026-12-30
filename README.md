@@ -90,7 +90,7 @@ Quer ver com números antes? Rode `npm run exemplo` e entre com `demo@money.loca
 É SQLite, o mesmo arquivo nos dois lugares:
 
 - **💻 No computador:** `data/money.db`. Nada sai da máquina.
-- **☁️ Na Vercel:** o disco de lá é temporário, então o arquivo fica em um [Blob](https://vercel.com/docs/vercel-blob) **privado**. O Money busca o arquivo antes de ler e só confirma que salvou depois que o Blob aceitou.
+- **☁️ Na Vercel:** o disco de lá é temporário, então o arquivo fica, comprimido, em um [Blob](https://vercel.com/docs/vercel-blob) **privado**. O Money busca o arquivo antes de ler e só confirma que salvou depois que o Blob aceitou.
 
 O que acontece quando duas pessoas salvam ao mesmo tempo? A segunda gravação é recusada pelo Blob, o Money traz a versão nova e aplica a mudança por cima. Nenhuma das duas se perde.
 

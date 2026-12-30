@@ -1,23 +1,29 @@
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { BlobPreconditionFailedError, get, head, put } from '@vercel/blob';
+import { after } from 'next/server';
 import { criarGuardiao, type Deposito } from './guardiao.ts';
 
 // Produção e testes de publicação não dividem o mesmo arquivo.
 const PASTA = process.env.VERCEL_ENV ?? 'desenvolvimento';
-const ARQUIVO = `${PASTA}/money.db`;
-const TIPO = 'application/vnd.sqlite3';
+const ARQUIVO = `${PASTA}/money.db.gz`;
+const TIPO = 'application/gzip';
+
+// O arquivo inteiro viaja a cada gravação; comprimido, a espera de quem salvou é menor.
+const embalar = (bytes: Uint8Array) => gzipSync(bytes);
+const desembalar = async (corpo: ReadableStream) => new Uint8Array(gunzipSync(await new Response(corpo).arrayBuffer()));
 
 const existe = (caminho: string) => head(caminho).catch(() => null);
 
 /** Uma cópia por dia da semana: sempre há como voltar até sete dias. */
 let copiado = '';
-async function copiar(bytes: Uint8Array) {
+async function copiar(pacote: Buffer) {
   const hoje = new Date().toDateString();
   if (copiado === hoje) return;
   copiado = hoje;
-  const caminho = `${PASTA}/copias/${hoje.slice(0, 3).toLowerCase()}.db`;
+  const caminho = `${PASTA}/copias/${hoje.slice(0, 3).toLowerCase()}.db.gz`;
   try {
     if ((await existe(caminho))?.uploadedAt.toDateString() === hoje) return;
-    await put(caminho, Buffer.from(bytes), { access: 'private', allowOverwrite: true, contentType: TIPO });
+    await put(caminho, pacote, { access: 'private', allowOverwrite: true, contentType: TIPO });
   } catch (e) {
     console.error('Cópia do dia não foi feita', e);
   }
@@ -28,12 +34,15 @@ const blob: Deposito = {
     const r = await get(ARQUIVO, { access: 'private', useCache: false, ifNoneMatch: versao ?? undefined });
     if (!r) return null;
     if (r.statusCode === 304) return 'igual';
-    return { bytes: new Uint8Array(await new Response(r.stream).arrayBuffer()), versao: r.blob.etag };
+    return { bytes: await desembalar(r.stream), versao: r.blob.etag };
   },
   async guardar(bytes, versao) {
+    const inicio = Date.now();
+    const pacote = embalar(bytes);
     try {
-      const { etag } = await put(ARQUIVO, Buffer.from(bytes), { access: 'private', contentType: TIPO, ...(versao ? { ifMatch: versao } : { allowOverwrite: false }) });
-      await copiar(bytes);
+      const { etag } = await put(ARQUIVO, pacote, { access: 'private', contentType: TIPO, ...(versao ? { ifMatch: versao } : { allowOverwrite: false }) });
+      console.log(`banco guardado: ${Math.ceil(pacote.length / 1024)} KB em ${Date.now() - inicio} ms`);
+      after(() => copiar(pacote));
       return etag;
     } catch (e) {
       if (e instanceof BlobPreconditionFailedError || (!versao && (await existe(ARQUIVO)))) return null;

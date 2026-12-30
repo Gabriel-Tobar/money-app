@@ -18,9 +18,16 @@ beforeEach(() => trocarBanco(null));
 function deposito() {
   const d = {
     bytes: null as Uint8Array | null, n: 0, leituras: 0, gravacoes: 0, falhar: '' as '' | 'antes' | 'depois', noMeio: null as null | (() => void),
+    anterior: null as Uint8Array | null, atrasadas: 0,
     async ler(versao: string | null) {
       d.leituras++;
       await new Promise((r) => setTimeout(r, 2));
+      // Como o Blob, às vezes ainda responde com a versão de antes.
+      if (d.atrasadas > 0) {
+        d.atrasadas--;
+        if (!d.anterior) return null;
+        return versao === String(d.n - 1) ? ('igual' as const) : { bytes: d.anterior, versao: String(d.n - 1) };
+      }
       if (!d.bytes) return null;
       return versao === String(d.n) ? ('igual' as const) : { bytes: d.bytes, versao: String(d.n) };
     },
@@ -31,6 +38,7 @@ function deposito() {
       if (d.falhar === 'antes') { d.falhar = ''; throw new Error('sem rede'); }
       if (versao !== (d.bytes ? String(d.n) : null)) return null;
       d.gravacoes++;
+      d.anterior = d.bytes;
       d.bytes = new Uint8Array(bytes);
       d.n++;
       // O arquivo chegou, mas a resposta se perdeu e a nova tentativa foi recusada.
@@ -47,6 +55,7 @@ function outroServidor(d: ReturnType<typeof deposito>, sql: string) {
   const db = new DatabaseSync(arquivo);
   db.exec(sql);
   db.close();
+  d.anterior = d.bytes;
   d.bytes = new Uint8Array(readFileSync(arquivo));
   d.n++;
 }
@@ -138,9 +147,57 @@ test('leitura confia na cópia por um tempo, mas nunca esconde o que a pessoa ac
   await g.preparar();
   assert.equal(d.leituras, antes);
   outroServidor(d, "UPDATE usuarios SET nome = 'ANA'");
-  await g.preparar(Date.now() + 1);
+  await g.preparar(g.numero() + 1);
   assert.equal(nomes(), 'ANA');
   assert.ok(CONFIANCA <= 90_000, 'o cookie que lembra a gravação dura 90 segundos');
+});
+
+test('resposta atrasada do depósito não faz o que foi salvo sumir', async () => {
+  const d = deposito();
+  const g = criarGuardiao(d);
+  await g.gravar(() => nova('ana'));
+  await g.gravar(() => nova('bia'));
+  // Quem acabou de salvar cai em outro servidor, que recebe a versão velha duas vezes.
+  const outro = criarGuardiao(d);
+  d.atrasadas = 2;
+  await outro.preparar(g.numero());
+  assert.equal(nomes(), 'ana,bia');
+  // O servidor que já tinha essa versão também não volta para a anterior.
+  d.atrasadas = 2;
+  await assert.rejects(outro.gravar(() => { nova('x'); throw new Error('parou'); }), /parou/);
+  await outro.preparar();
+  assert.equal(nomes(), 'ana,bia');
+  assert.equal(d.atrasadas, 0);
+});
+
+test('salvar com a resposta atrasada não perde nem repete nada', async () => {
+  const d = deposito();
+  const g = criarGuardiao(d);
+  await g.gravar(() => nova('ana'));
+  outroServidor(d, "INSERT INTO usuarios (nome, email, senha, termos_aceitos_em) VALUES ('bia', 'bia@exemplo.com', 'x', '2026-12-30')");
+  d.atrasadas = 2;
+  await g.gravar(() => nova('caio'));
+  assert.equal(nomes(), 'ana,bia,caio');
+  let vezes = 0;
+  d.falhar = 'depois';
+  d.noMeio = () => { d.atrasadas = 2; };
+  await g.gravar(() => { vezes++; return nova('davi'); });
+  assert.equal(vezes, 1);
+  trocarBanco(null);
+  await criarGuardiao(d).preparar();
+  assert.equal(nomes(), 'ana,bia,caio,davi');
+});
+
+test('se uma cópia antiga for posta de volta, ela passa a valer', async () => {
+  const d = deposito();
+  const g = criarGuardiao(d);
+  await g.gravar(() => nova('ana'));
+  const copia = d.bytes;
+  await g.gravar(() => nova('bia'));
+  d.bytes = copia;
+  d.n++;
+  await g.gravar(() => nova('caio'));
+  assert.equal(nomes(), 'ana,caio');
 });
 
 test('leituras juntas em um servidor recém-ligado buscam o arquivo uma vez só', async () => {

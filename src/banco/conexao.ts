@@ -1,13 +1,15 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+import { threadId } from 'node:worker_threads';
 import { MIGRACOES } from './esquema.ts';
 
 /** Na Vercel o disco é temporário: o arquivo de verdade fica guardado fora dele (veja nuvem.ts). */
 export const NUVEM = Boolean(process.env.VERCEL);
 
-export const CAMINHO_DO_BANCO = process.env.MONEY_DB ?? (NUVEM ? path.join(tmpdir(), 'money.db') : path.join(process.cwd(), 'data', 'money.db'));
+// Na nuvem, cada processo tem o seu arquivo: dois no mesmo disco não podem trocar o banco um do outro.
+export const CAMINHO_DO_BANCO = process.env.MONEY_DB ?? (NUVEM ? path.join(tmpdir(), `money-${process.pid}-${threadId}.db`) : path.join(process.cwd(), 'data', 'money.db'));
 
 function abrir(): DatabaseSync {
   mkdirSync(path.dirname(CAMINHO_DO_BANCO), { recursive: true });
@@ -41,8 +43,14 @@ export function trocarBanco(bytes: Uint8Array | null) {
   if (bytes) writeFileSync(CAMINHO_DO_BANCO, bytes);
 }
 
-/** Quantas linhas esta conexão já alterou. Igual antes e depois: não há nada novo para guardar. */
-export const contarMudancas = () => (banco().prepare('SELECT total_changes() AS n').get() as { n: number }).n;
+/** O banco inteiro, como está agora. Só na nuvem: com WAL, parte dele ficaria no arquivo ao lado. */
+export function lerArquivo(): Buffer {
+  banco();
+  return readFileSync(CAMINHO_DO_BANCO);
+}
+
+/** O SQLite conta as gravações no próprio arquivo, na posição 24. O número só cresce. */
+export const numeroDaGravacao = (bytes: Uint8Array) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(24);
 
 export type Param = SQLInputValue;
 

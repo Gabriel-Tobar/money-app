@@ -1,18 +1,20 @@
 'use client';
 
 import { Plus } from 'lucide-react';
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { apagarLancamento, salvarLancamento } from '@/acoes/lancamentos';
 import type { Lancamento } from '@/banco/tipos';
+import { conferirLancamento } from '@/lib/conferir';
 import { dividir } from '@/lib/dinheiro';
 import { adivinharCategoria, interpretar } from '@/lib/interpretar';
-import { Campo, Confirmar, EntradaDeValor, ErroGeral, Interruptor, Janela, useAcao } from './interface';
+import { Campo, Confirmar, EntradaDeValor, ErroGeral, Interruptor, Janela, useAcao, type Erro } from './interface';
 import { Selo } from './icone';
 import { useTextos } from './textos';
 import { Selecao, gruposDeOrigem, opcoesDe } from './selecao';
 import { CampoDeData } from './calendario';
+import { CamposNoCelular } from './lancamento-celular';
 
-type Tipo = 'saida' | 'entrada' | 'transferencia';
+export type Tipo = 'saida' | 'entrada' | 'transferencia';
 export type OpcaoDeCategoria = { id: number; nome: string; tipo: 'entrada' | 'saida'; icone: string; cor: string };
 export type DadosDoLancamento = {
   hoje: string;
@@ -22,7 +24,8 @@ export type DadosDoLancamento = {
   historico: Record<string, number>;
   origemPadrao: string;
 };
-type Inicial = { tipo?: Tipo; origem?: string; editar?: Lancamento };
+type Rascunho = { f: Campos; linha: string; mexidos: Set<keyof Campos> };
+type Inicial = { tipo?: Tipo; origem?: string; editar?: Lancamento; rascunho?: Rascunho; erro?: Erro };
 
 const Contexto = createContext<{ dados: DadosDoLancamento; abrir: (inicial?: Inicial) => void } | null>(null);
 export const useLancamento = () => useContext(Contexto)!;
@@ -30,8 +33,43 @@ export const useLancamento = () => useContext(Contexto)!;
 export function LancamentoProvider({ dados, children }: { dados: DadosDoLancamento; children: ReactNode }) {
   const { t } = useTextos();
   const [janela, setJanela] = useState<{ inicial: Inicial; vez: number } | null>(null);
-  const abrir = (inicial: Inicial = {}) => setJanela({ inicial, vez: Date.now() });
-  const fechar = () => setJanela(null);
+  const { executar, pendente } = useAcao();
+  const vez = useRef(0);
+  const ocupada = useRef(false);
+  // O que o servidor recusou enquanto outro lançamento era digitado. Volta para a tela quando a janela fechar.
+  const recusados = useRef<Inicial[]>([]);
+  const abrir = (inicial: Inicial = {}) => {
+    ocupada.current = true;
+    setJanela({ inicial, vez: ++vez.current });
+  };
+  const fechar = () => {
+    const recusado = recusados.current.shift();
+    if (recusado) return abrir(recusado);
+    ocupada.current = false;
+    setJanela(null);
+  };
+
+  /** A janela fecha na hora e o servidor trabalha por trás. Se ele recusar, ela volta com tudo que foi digitado. */
+  const salvar = (fd: FormData, preenchido: Inicial, repetir: boolean) => {
+    if (repetir) abrir({ tipo: preenchido.rascunho!.f.tipo, origem: preenchido.rascunho!.f.origem });
+    else fechar();
+    executar(() => salvarLancamento(fd), {
+      andamento: 'Salvando',
+      aoFalhar: (erro) => {
+        const volta = { ...preenchido, erro };
+        if (ocupada.current) { recusados.current.push(volta); return false; }
+        abrir(volta);
+        return true;
+      },
+    });
+  };
+  // Fechar a página no meio do salvamento perderia o lançamento: o navegador pergunta antes.
+  useEffect(() => {
+    if (!pendente) return;
+    const segurar = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener('beforeunload', segurar);
+    return () => removeEventListener('beforeunload', segurar);
+  }, [pendente]);
 
   // Tecla N abre o lançamento de qualquer tela.
   useEffect(() => {
@@ -49,9 +87,11 @@ export function LancamentoProvider({ dados, children }: { dados: DadosDoLancamen
   return (
     <Contexto value={{ dados, abrir }}>
       {children}
-      <Janela aberta={janela !== null} aoFechar={fechar} titulo={editando ? t('Editar lançamento') : t('Novo lançamento')}>
-        {janela && <Formulario key={janela.vez} inicial={janela.inicial} dados={dados} aoFechar={fechar} aoRepetir={(i) => abrir(i)} />}
-      </Janela>
+      {janela && (
+        <Janela key={janela.vez} aberta aoFechar={fechar} tamanho="lancar" titulo={editando ? t('Editar lançamento') : t('Novo lançamento')}>
+          <Formulario inicial={janela.inicial} dados={dados} aoFechar={fechar} aoSalvar={salvar} />
+        </Janela>
+      )}
     </Contexto>
   );
 }
@@ -66,14 +106,22 @@ export function NovoLancamento({ inicial, rotulo, suave }: { inicial?: Inicial; 
   );
 }
 
-type Campos = {
+export type Campos = {
   tipo: Tipo; valor: number; descricao: string; data: string; origem: string; destino: string; categoria: string;
   repete: string; parcelas: number; pago: boolean; observacao: string;
 };
 
 const origemDe = (l: Lancamento) => (l.cartao_id ? `cartao:${l.cartao_id}` : `conta:${l.conta_id}`);
 
-function Formulario({ inicial, dados, aoFechar, aoRepetir }: { inicial: Inicial; dados: DadosDoLancamento; aoFechar: () => void; aoRepetir: (i: Inicial) => void }) {
+const CELULAR = '(max-width: 640px)';
+const useCelular = () => useSyncExternalStore(
+  (mudou) => { const m = matchMedia(CELULAR); m.addEventListener('change', mudou); return () => m.removeEventListener('change', mudou); },
+  () => matchMedia(CELULAR).matches, () => false,
+);
+
+function Formulario({ inicial, dados, aoFechar, aoSalvar }: {
+  inicial: Inicial; dados: DadosDoLancamento; aoFechar: () => void; aoSalvar: (fd: FormData, preenchido: Inicial, repetir: boolean) => void;
+}) {
   const x = useTextos();
   const { t, formatar } = x;
   const editar = inicial.editar;
@@ -89,12 +137,15 @@ function Formulario({ inicial, dados, aoFechar, aoRepetir }: { inicial: Inicial;
         repete: 'nao', parcelas: 2, pago: true, observacao: '',
       }, [editar, inicial, dados, primeiraConta]);
 
-  const [f, setF] = useState(padrao);
-  const [linha, setLinha] = useState('');
+  const [f, setF] = useState(inicial.rascunho?.f ?? padrao);
+  const [linha, setLinha] = useState(inicial.rascunho?.linha ?? '');
+  const [erro, setErro] = useState(inicial.erro ?? null);
   const [apagando, setApagando] = useState(false);
-  const mexidos = useRef(new Set<keyof Campos>());
-  const outro = useRef(false);
-  const { enviar, erro, pendente } = useAcao();
+  const mexidos = useRef(inicial.rascunho?.mexidos ?? new Set<keyof Campos>());
+  const noCelular = useCelular();
+  const form = useRef<HTMLFormElement>(null);
+  // Na tela pequena o erro pode estar fora da vista.
+  useEffect(() => { if (erro) form.current!.querySelector('[role=alert]')?.scrollIntoView({ block: 'center' }); }, [erro]);
 
   const ehCartao = f.origem.startsWith('cartao:');
   const estorno = f.tipo === 'entrada' && ehCartao;
@@ -104,6 +155,7 @@ function Formulario({ inicial, dados, aoFechar, aoRepetir }: { inicial: Inicial;
 
   /** O que a pessoa muda à mão tem prioridade sobre o que foi deduzido. */
   function mudar(troca: Partial<Campos>) {
+    setErro(null);
     for (const k of Object.keys(troca) as (keyof Campos)[]) mexidos.current.add(k);
     setF((a) => {
       const n = { ...a, ...troca };
@@ -118,6 +170,7 @@ function Formulario({ inicial, dados, aoFechar, aoRepetir }: { inicial: Inicial;
   }
 
   function escrever(texto: string) {
+    setErro(null);
     setLinha(texto);
     const r = interpretar(texto, dados);
     const livre = (k: keyof Campos) => !mexidos.current.has(k);
@@ -136,18 +189,27 @@ function Formulario({ inicial, dados, aoFechar, aoRepetir }: { inicial: Inicial;
     });
   }
 
-  const salvar = enviar(salvarLancamento, () => (outro.current ? aoRepetir({ tipo: f.tipo, origem: f.origem }) : aoFechar()));
   const aoEnviar = (e: FormEvent<HTMLFormElement>) => {
-    outro.current = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'outro';
-    salvar(e);
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    // Só valor e categoria também servem: o lançamento leva o nome da categoria.
+    if (!f.descricao.trim() && categoria && f.tipo !== 'transferencia') fd.set('descricao', categoria.nome);
+    const falta = conferirLancamento(fd);
+    if (falta) {
+      setErro({ erro: t(falta.erro), campo: falta.campo });
+      return;
+    }
+    const repetir = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'outro';
+    aoSalvar(fd, { ...inicial, rascunho: { f, linha, mexidos: mexidos.current } }, repetir);
   };
 
   return (
     <>
-      <form className="campos" noValidate onSubmit={aoEnviar}>
+      <form ref={form} className="campos" noValidate onSubmit={aoEnviar}>
         {editar && <input type="hidden" name="id" value={editar.id} />}
         <input type="hidden" name="tipo" value={f.tipo} />
 
+        {noCelular ? <CamposNoCelular {...{ f, linha, erro, dados, categoria, categorias, estorno, mudar, escrever }} editando={Boolean(editar)} /> : <>
         {!editar && (
           <div className="rapido">
             <label className="so-leitor" htmlFor="linha-rapida">{t('Escreva em uma linha')}</label>
@@ -231,14 +293,15 @@ function Formulario({ inicial, dados, aoFechar, aoRepetir }: { inicial: Inicial;
           <summary>{t('Observação')}</summary>
           <textarea name="observacao" className="entrada" aria-label={t('Observação')} maxLength={300} value={f.observacao} onChange={(e) => mudar({ observacao: e.target.value })} />
         </details>
+        </>}
 
         <ErroGeral erro={erro} />
         <div className="janela-pe">
           {/* O primeiro botão do formulário é o que o Enter aciona. */}
-          <button type="submit" value="salvar" className="botao botao-primario" style={{ order: 3 }} disabled={pendente}>{t('Salvar')}</button>
+          <button type="submit" value="salvar" className="botao botao-primario salvar">{t('Salvar')}</button>
           {editar
-            ? <button type="button" className="botao esquerda" onClick={() => setApagando(true)}>{t('Apagar')}</button>
-            : <button type="submit" value="outro" className="botao" disabled={pendente}>{t('Salvar e lançar outro')}</button>}
+            ? <button type="button" className="botao esquerda apagar" onClick={() => setApagando(true)}>{t('Apagar')}</button>
+            : <button type="submit" value="outro" className="botao">{t('Salvar e lançar outro')}</button>}
         </div>
       </form>
       {editar && <ApagarLancamento lancamento={editar} aberta={apagando} aoFechar={() => setApagando(false)} aoConcluir={aoFechar} />}

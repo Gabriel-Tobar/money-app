@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { JA_VIU } from '@/lib/abertura';
-import { abertura, CHEGA, DECOLA, entre, letra, misturar, passar, ROLOU, simboloPlano, voar } from '@/lib/cena';
-import { SIMBOLO_NA_MOEDA } from '@/lib/moeda';
+import { abertura, CHEGA, DECOLA, entre, letra, misturar, moedaParada, passar, ROLOU, voar } from '@/lib/cena';
 import { acharMarca, caixaDoTexto, porSimbolo, semMovimento, tocar } from './palco';
 
 /** A bolinha vira moeda, a moeda rola e deixa "Money" escrito, e o logo voa para o lugar dele na página. */
@@ -21,7 +20,7 @@ function Cena({ aoTerminar }: { aoTerminar: () => void }) {
     const html = document.documentElement;
     const caixa = raiz.current!;
     if (!html.hasAttribute('data-abertura')) return aoTerminar();
-    try { sessionStorage.setItem(JA_VIU, '1'); } catch { /* sem armazenamento: mostra de novo na próxima vez */ }
+    try { localStorage.setItem(JA_VIU, '1'); } catch { /* sem armazenamento: mostra de novo na próxima vez */ }
 
     const [fundo, palavra, simbolo] = ['.cortina', '.abertura-palavra', '.simbolo'].map((s) => caixa.querySelector<HTMLElement>(s)!);
     const letras = [...palavra.children] as HTMLElement[];
@@ -87,7 +86,7 @@ function Cena({ aoTerminar }: { aoTerminar: () => void }) {
         // Compara as mesmas caixas de texto dos dois lados, para as letras caírem exatamente em cima.
         x = misturar(lugar.x, marca.palavra.x - (origem.x - lugar.x) * escala, e);
         y = misturar(lugar.y, marca.palavra.y - (origem.y - lugar.y) * escala, e);
-        porSimbolo(simbolo, pose.x, pose.y, pose.raio * 2 * SIMBOLO_NA_MOEDA, simboloPlano(e));
+        porSimbolo(simbolo, pose.x, pose.y, pose.raio * 2, moedaParada(e));
       }
       palavra.style.transform = `translate(${x}px, ${y}px) scale(${escala})`;
       fundo.style.opacity = String(1 - entre(t, DECOLA + 0.28, CHEGA - 0.02));

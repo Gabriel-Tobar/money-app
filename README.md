@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://money-app-beta-pearl.vercel.app"><img src="src/app/icon.svg" alt="Símbolo do Money" width="96"></a>
+<a href="https://money-app-beta-pearl.vercel.app"><img src="src/app/icon.png" alt="Símbolo do Money" width="96"></a>
 
 # Money
 
@@ -43,6 +43,7 @@ Ele **não é banco** e não se conecta a nenhum. Você anota o que entrou e o q
 | 🔁 **Contas fixas** | Aluguel, salário e assinaturas lançados sozinhos |
 | 💳 **Cartões** | Faturas, parcelas e limite usado, inclusive das parcelas que ainda vão vencer |
 | 📊 **Relatórios** | Comparação por meses, categorias que mais pesam e evolução do saldo |
+| 📲 **No celular** | Adicione à tela de início e o Money abre como aplicativo, com a moeda de ícone |
 | 🎨 **Do seu jeito** | Tema claro ou escuro, em português, espanhol ou inglês |
 | 📤 **Seus dados são seus** | Baixe tudo em planilha ou em um arquivo só, ou apague a conta quando quiser |
 

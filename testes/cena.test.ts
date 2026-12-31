@@ -44,8 +44,14 @@ test('voo: sai da pose em que a moeda está e pousa do tamanho exato do logo', (
     const p = lancamentos(inicio, PALCO);
     const [saida, chegada] = [voar(p, alvo, 0, 1), voar(p, alvo, 1, 1)];
     assert.deepEqual([saida.x, saida.y, saida.raio, saida.giroX], [p.x, p.y, p.raio, p.giroX]);
-    assert.ok(Math.abs(chegada.raio * 2 * 0.6 - alvo.lado) < 1e-9 && chegada.x === alvo.x && Math.abs(chegada.y - alvo.y) < 1e-9);
+    assert.ok(Math.abs(chegada.raio * 2 - alvo.lado) < 1e-9 && chegada.x === alvo.x && Math.abs(chegada.y - alvo.y) < 1e-9);
     assert.ok(Math.abs(chegada.giroX / VOLTA - Math.round(chegada.giroX / VOLTA)) < 1e-9 && chegada.alfa === 0);
+  }
+  // A entrada do dia a dia sai no meio de um pião: a moeda completa a volta pelo lado mais curto e pousa de frente.
+  for (const inicio of [0.5, 0.75, 1.6, 2.2]) {
+    const p = espera(inicio, PALCO);
+    const chegada = voar(p, alvo, 1, 1);
+    assert.ok(Math.abs(Math.sin(chegada.giroY)) < 1e-9 && Math.cos(chegada.giroY) > 0.99 && Math.abs(chegada.giroY - p.giroY) <= Math.PI + 1e-9);
   }
 });
 

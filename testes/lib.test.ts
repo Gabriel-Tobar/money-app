@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as d from '../src/lib/datas.ts';
+import { conferirLancamento } from '../src/lib/conferir.ts';
 import { compacto, dividir, formatar, lerValor } from '../src/lib/dinheiro.ts';
 import { datasDaFatura, estadoDaFatura, faturaDaCompra } from '../src/lib/fatura.ts';
 import { decodificar, lerExtrato } from '../src/lib/importar.ts';
@@ -109,4 +110,23 @@ test('extrato OFX e CSV', () => {
   assert.deepEqual(banco.linhas.map((l) => [l.data, l.valor]), [['2026-12-05', -125000]]);
   assert.equal(decodificar(new Uint8Array([0x50, 0xe3, 0x6f])), 'Pão');
   assert.deepEqual(lerExtrato('qualquer coisa').linhas, []);
+});
+
+test('conferência antes de salvar: cobra o que falta na mesma ordem do servidor', () => {
+  const certo = { tipo: 'saida', valor: '5290', data: '2026-12-30', descricao: 'Mercado', origem: 'conta:1', repete: 'nao' };
+  const falta = (troca: Record<string, string>) => {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ ...certo, ...troca })) fd.set(k, v);
+    return conferirLancamento(fd)?.campo ?? null;
+  };
+  assert.equal(falta({}), null);
+  assert.equal(falta({ valor: '0', data: '', descricao: '' }), 'valor');
+  assert.equal(falta({ data: 'incompleta', descricao: '' }), 'data');
+  assert.equal(falta({ descricao: '  ' }), 'descricao');
+  assert.equal(falta({ origem: '' }), 'origem');
+  assert.equal(falta({ repete: 'parcelado', parcelas: '1' }), 'parcelas');
+  assert.equal(falta({ repete: 'parcelado', parcelas: '3', valor: '2' }), 'valor');
+  assert.equal(falta({ tipo: 'transferencia', descricao: '', origem: '', conta: '1', destino: '2' }), null);
+  assert.equal(falta({ tipo: 'transferencia', conta: '1', destino: '' }), 'destino');
+  assert.equal(falta({ tipo: 'transferencia', conta: '1', destino: '1' }), 'destino');
 });

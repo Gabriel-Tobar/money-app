@@ -2,9 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { chegar, entre, fimDasFrases, lancamentos, partir, passar, PRIMEIRA_FRASE, PRIMEIRO_LANCE, RITMO, simboloPlano, voar } from '@/lib/cena';
+import { chegar, entre, espera, fimDasFrases, lancamentos, moedaParada, partir, passar, PRIMEIRA_FRASE, PRIMEIRO_LANCE, RITMO, voar } from '@/lib/cena';
 import type { Chave } from '@/lib/idioma';
-import { SIMBOLO_NA_MOEDA } from '@/lib/moeda';
 import type { Motion } from '@/lib/motion';
 import { acharMarca, porSimbolo, semMovimento, tocar } from './palco';
 import { useTextos } from './textos';
@@ -14,19 +13,23 @@ const FRASES: Chave[] = ['Cada gasto\nno lugar.', 'Cada conta\nem dia.', 'Cada m
 /** Aparece no lugar delas se o painel ainda não estiver pronto. */
 const DEMORANDO: Chave = 'Abrindo o seu Money';
 
-const Contexto = createContext<() => void>(() => {});
-/** Chame ao entrar no sistema: a tela fica por cima até o painel estar pronto. */
+const Contexto = createContext<(completa?: boolean) => void>(() => {});
+/**
+ * Chame ao entrar no sistema: a tela fica por cima até o painel estar pronto.
+ * A cena completa, com as frases, é a recepção de quem acabou de criar a conta. No dia a dia a moeda só passa.
+ */
 export const useCarregamento = () => useContext(Contexto);
 
-type Tela = { chegou: boolean; aoTerminar: () => void };
+type Tela = { completa: boolean; chegou: boolean; aoTerminar: () => void };
 
 export function CarregamentoProvider({ motion, children }: { motion: Motion | null; children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
+  const [completa, setCompleta] = useState(false);
   // Arquivo com defeito não pode deixar a tela vazia: volta para a moeda.
   const [falhou, setFalhou] = useState(false);
-  const iniciar = useCallback(() => setAberto(true), []);
+  const iniciar = useCallback((inteira = false) => { setCompleta(inteira); setAberto(true); }, []);
   const falha = useCallback(() => setFalhou(true), []);
-  const tela: Tela = { chegou: usePathname() === '/inicio', aoTerminar: useCallback(() => setAberto(false), []) };
+  const tela: Tela = { completa, chegou: usePathname() === '/inicio', aoTerminar: useCallback(() => setAberto(false), []) };
 
   return (
     <Contexto value={iniciar}>
@@ -38,7 +41,11 @@ export function CarregamentoProvider({ motion, children }: { motion: Motion | nu
 
 /* ───────── A moeda e as frases ───────── */
 
-function Entrada({ chegou, aoTerminar }: Tela) {
+/** Na versão curta, em segundos: quanto a moeda fica no meio da tela, e quando avisa que está demorando. */
+const CURTA = 0.5;
+const DEMOROU = 1.6;
+
+function Entrada({ completa, chegou, aoTerminar }: Tela) {
   const { t: traduzir } = useTextos();
   const raiz = useRef<HTMLDivElement>(null);
   const pronto = useRef(chegou);
@@ -49,7 +56,9 @@ function Entrada({ chegou, aoTerminar }: Tela) {
     const [fundo, simbolo] = ['.cortina', '.simbolo'].map((s) => caixa.querySelector<HTMLElement>(s)!);
     const frases = [...caixa.querySelectorAll<HTMLElement>('.frase')].map((el) => ({ el, palavras: [...el.querySelectorAll<HTMLElement>('i')] }));
     const parado = semMovimento();
-    const fim = parado ? 1.1 : fimDasFrases(FRASES.length);
+    const cena = completa ? lancamentos : espera;
+    const fim = !completa ? (parado ? 0.3 : CURTA) : parado ? 1.1 : fimDasFrases(FRASES.length);
+    const demorou = !completa ? DEMOROU : parado ? 0 : PRIMEIRO_LANCE + RITMO * (FRASES.length - 1) + 0.14;
     let palco = { x: 0, chao: 0, raio: 0 };
     let marca: ReturnType<typeof acharMarca> = null;
     let [saiuEm, pulou, relogio] = [0, false, 0];
@@ -66,8 +75,8 @@ function Entrada({ chegou, aoTerminar }: Tela) {
     };
     /** Cada palavra sobe e entra em foco. A frase inteira sai de uma vez, e mais rápido do que entrou. */
     const falar = (t: number) => frases.forEach(({ el, palavras }, i) => {
-      const ultima = i === FRASES.length;
-      const de = parado ? (ultima ? 0 : 99) : i ? PRIMEIRO_LANCE + RITMO * (i - 1) + 0.14 : PRIMEIRA_FRASE;
+      const ultima = i === frases.length - 1;
+      const de = ultima ? demorou : parado ? 99 : i ? PRIMEIRO_LANCE + RITMO * (i - 1) + 0.14 : PRIMEIRA_FRASE;
       const ate = i < FRASES.length - 1 ? PRIMEIRO_LANCE + RITMO * i - 0.04 : ultima ? 1e9 : fim + 0.02;
       const some = partir(entre(t, Math.min(ate, saiuEm || 1e9), Math.min(ate, saiuEm || 1e9) + 0.2));
       // A frase da demora só entra se a espera passar mesmo do fim.
@@ -95,35 +104,43 @@ function Entrada({ chegou, aoTerminar }: Tela) {
         if (marca) marca.simbolo.style.visibility = 'hidden';
       }
       falar(t);
-      const s = saiuEm ? t - saiuEm : 0;
+      const s = saiuEm ? (t - saiuEm) * (completa ? 1 : 1.25) : 0;
       const e = passar(entre(s, 0.04, 0.68));
-      fundo.style.opacity = String(entre(t, 0, 0.2) * (1 - entre(s, 0.26, 0.66)));
-      let pose = parado ? { ...lancamentos(PRIMEIRO_LANCE - 0.01, palco), alfa: entre(t, 0, 0.3) * (1 - entre(s, 0, 0.3)), ondas: [] } : lancamentos(saiuEm || t, palco);
+      if (saiuEm) fundo.style.opacity = String(1 - entre(s, 0.26, 0.66));
+      let pose = parado ? { ...lancamentos(PRIMEIRO_LANCE - 0.01, palco), alfa: entre(t, 0, 0.3) * (1 - entre(s, 0, 0.3)), ondas: [] } : cena(saiuEm || t, palco);
       if (marca) {
         pose = voar(pose, marca.alvo, e, 1);
-        porSimbolo(simbolo, pose.x, pose.y, pose.raio * 2 * SIMBOLO_NA_MOEDA, simboloPlano(e));
+        porSimbolo(simbolo, pose.x, pose.y, pose.raio * 2, moedaParada(e));
       } else if (saiuEm) pose = { ...pose, alfa: 1 - e };
       if (s >= 0.7) terminar();
       return pose;
     };
 
-    const parar = tocar(caixa, { medir, quadro, aoFalhar: aoTerminar });
+    // Sem a moeda, a tela limpa segura até o painel chegar.
+    const chamada = Date.now();
+    let esperando: ReturnType<typeof setTimeout>;
+    const semMoeda = () => {
+      if (pronto.current || Date.now() - chamada > 8000) aoTerminar();
+      else esperando = setTimeout(semMoeda, 60);
+    };
+    const parar = tocar(caixa, { medir, quadro, aoFalhar: semMoeda }, completa ? undefined : 900);
     const pular = () => { if (relogio > 0.3) pulou = true; };
     addEventListener('keydown', pular);
     caixa.addEventListener('pointerdown', pular);
     return () => {
       parar();
+      clearTimeout(esperando);
       removeEventListener('keydown', pular);
       caixa.removeEventListener('pointerdown', pular);
       if (marca) marca.simbolo.style.visibility = '';
     };
-  }, [aoTerminar]);
+  }, [aoTerminar, completa]);
 
   return (
     <div className="palco entrada-no-sistema" ref={raiz} role="status">
       <div className="cortina" />
       <p className="so-leitor">{traduzir(DEMORANDO)}</p>
-      {[...FRASES, DEMORANDO].map((chave) => (
+      {[...(completa ? FRASES : []), DEMORANDO].map((chave) => (
         <p key={chave} className="frase" aria-hidden>
           {traduzir(chave).split('\n').map((linha) => <span key={linha}>{linha.split(' ').map((palavra, i) => <i key={i}>{palavra}</i>)}</span>)}
         </p>

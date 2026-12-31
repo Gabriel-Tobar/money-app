@@ -278,6 +278,13 @@ export const textos = {
   'mercado 52,90 ontem': ['supermercado 52,90 ayer', 'groceries 52.90 yesterday'],
   'Escreva em uma linha e tecle Enter, ou preencha abaixo. Também entende “tênis 3x de 120 no cartão” e “recebi 300 dia 10”.': ['Escríbelo en una línea y pulsa Enter, o rellena abajo. También entiende “zapatillas 3x de 120 con tarjeta” y “cobré 300 día 10”.', 'Write it in one line and press Enter, or fill in below. It also understands “shoes 3x 120 on card” and “received 300 day 10”.'],
   'Transferência': ['Transferencia', 'Transfer'],
+  'O que foi?': ['¿Qué fue?', 'What was it?'],
+  'Escreva tudo junto: o que foi, quanto e quando.': ['Escríbelo todo junto: qué fue, cuánto y cuándo.', 'Write it all together: what, how much and when.'],
+  'Salva como “{nome}”.': ['Se guarda como “{nome}”.', 'Will be saved as “{nome}”.'],
+  'Quando': ['Cuándo', 'When'],
+  'Ontem': ['Ayer', 'Yesterday'],
+  'Adicionar': ['Agregar', 'Add'],
+  'Salvando': ['Guardando', 'Saving'],
   'Valor total': ['Importe total', 'Total amount'],
   'Vai para': ['Va a', 'Goes to'],
   'Crie outra conta em Contas para transferir.': ['Crea otra cuenta en Cuentas para transferir.', 'Create another account in Accounts to transfer.'],
@@ -344,7 +351,7 @@ export const textos = {
   'Fechar': ['Cerrar', 'Close'],
   'Desfazer': ['Deshacer', 'Undo'],
   'Pagar': ['Pagar', 'Pay'],
-  'Não deu para concluir agora. Confira se o Money continua rodando e tente de novo.': ['No se pudo completar ahora. Comprueba que Money siga abierto e inténtalo de nuevo.', "That didn't go through. Check that Money is still running and try again."],
+  'Não deu para concluir agora. Confira a conexão e tente de novo.': ['No se pudo completar ahora. Revisa la conexión e inténtalo de nuevo.', "That didn't go through. Check your connection and try again."],
 
   // Vencimentos
   'Em atraso': ['Vencidos', 'Overdue'],

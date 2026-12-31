@@ -46,6 +46,8 @@
   --aviso-acao: #a5e6d3;
   --brilho: 104 212 180;
   --ondas: url('/marca/ondas-verde.svg');
+  --logo: url('/marca/moeda.webp');
+  --logo-mais: url('/marca/moeda-mais.webp');
   --moeda: #0d6b55;
   --moeda-luz: #a9efd9;
   --moeda-linha: #0b5c4a;
@@ -100,6 +102,8 @@
   --aviso-acao: #0b5c4a;
   --brilho: 18 122 94;
   --ondas: url('/marca/ondas-clara.svg');
+  --logo: url('/marca/moeda-escura.webp');
+  --logo-mais: url('/marca/moeda-mais-escura.webp');
   --moeda: #0f7f65;
   --moeda-luz: #b4f5e0;
   --moeda-linha: #5fd3b0;
@@ -126,7 +130,10 @@ svg { flex: none; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.simbolo { display: inline-block; width: 28px; height: 28px; background: currentColor; mask: url('/marca/simbolo.svg') center / contain no-repeat; }
+.simbolo { display: inline-block; width: 28px; height: 28px; background: var(--logo) center / contain no-repeat; }
+/* A moeda dá uma volta quando a página abre. Com uma cena por cima, quem se mexe é a moeda da cena. */
+html:not([data-abertura]) body:not(:has(.palco)) .marca .simbolo { animation: girar .9s var(--suave); }
+@keyframes girar { from { transform: perspective(240px) rotateY(-1turn); } }
 .marca { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: var(--verde); text-decoration: none; }
 
 /* ───────── Botões ───────── */
@@ -252,12 +259,15 @@ textarea.entrada { height: auto; min-height: 72px; padding: 10px 12px; resize: v
 .janela-corpo { padding: 6px 24px 24px; display: grid; gap: 18px; }
 .janela-pe { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
 .janela-pe .esquerda { margin-right: auto; }
+.janela-pe .salvar { order: 3; }
 
 /* ───────── Avisos ───────── */
-.avisos { position: fixed; z-index: 60; left: 50%; bottom: 24px; translate: -50% 0; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+.avisos { position: fixed; z-index: 60; inset: auto auto 24px 50%; translate: -50% 0; display: grid; gap: 8px; justify-items: center; width: max-content; height: auto; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; pointer-events: none; }
 .aviso { pointer-events: auto; display: flex; align-items: center; gap: 14px; max-width: min(520px, calc(100vw - 32px)); padding: 12px 18px; background: var(--tinta); color: var(--folha); box-shadow: var(--sombra-alta); animation: subir .3s var(--suave); }
 .aviso[data-tipo='erro'] { background: var(--erro-texto); }
 .aviso[data-tipo='erro'] button { color: inherit; }
+.moeda-girando { flex: none; width: 20px; height: 20px; margin-right: -4px; background: var(--logo) center / contain no-repeat; animation: rodar 1.1s linear infinite; }
+@keyframes rodar { to { transform: rotateY(1turn); } }
 .aviso button { border: 0; background: none; padding: 0; color: var(--aviso-acao); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ───────── Carregamento ───────── */
@@ -271,7 +281,7 @@ textarea.entrada { height: auto; min-height: 72px; padding: 10px 12px; resize: v
 /* ───────── Moeda: abertura, entrada e espera ───────── */
 .palco { position: fixed; inset: 0; z-index: 80; overflow: hidden; }
 .palco canvas, .palco-da-espera canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.palco > .simbolo { position: absolute; left: 0; top: 0; color: var(--verde); opacity: 0; }
+.palco > .simbolo { position: absolute; left: 0; top: 0; opacity: 0; }
 .cortina { position: absolute; inset: 0; background: var(--papel); }
 
 /* Vem escondida do servidor. Quem liga é o script do layout, antes da primeira pintura. */
@@ -282,7 +292,7 @@ textarea.entrada { height: auto; min-height: 72px; padding: 10px 12px; resize: v
 .abertura-palavra { position: absolute; left: 0; top: 0; transform-origin: 0 0; font-weight: 700; line-height: 1; letter-spacing: -.02em; white-space: nowrap; color: var(--verde); }
 .abertura-palavra span { display: inline-block; visibility: hidden; }
 
-.entrada-no-sistema .cortina { opacity: 0; }
+.entrada-no-sistema .cortina { animation: aparecer .16s; }
 .frase { position: absolute; left: 0; right: 0; top: calc(var(--chao) + clamp(26px, 5vh, 52px)); visibility: hidden; text-align: center; font-size: clamp(38px, 6.4vw, 76px); font-weight: 700; line-height: 1.04; letter-spacing: -.04em; }
 .frase > span { display: block; }
 .frase > span + span { color: var(--verde); }
@@ -300,7 +310,9 @@ textarea.entrada { height: auto; min-height: 72px; padding: 10px 12px; resize: v
   .janela-topo { padding-left: 16px; }
   .entrada { font-size: 16px; }
 }
-@media (max-width: 860px) { .espera { inset: 60px 0 calc(64px + env(safe-area-inset-bottom)); } .avisos { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+@media (max-width: 860px) { .espera { inset: 60px 0 calc(64px + env(safe-area-inset-bottom)); } .avisos { bottom: calc(98px + env(safe-area-inset-bottom)); } }
+/* No celular a janela ocupa o pé da tela, então o aviso vai para o alto. */
+@media (max-width: 640px) { body:has(dialog.janela[open]) .avisos { inset: calc(12px + env(safe-area-inset-top)) auto auto 50%; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

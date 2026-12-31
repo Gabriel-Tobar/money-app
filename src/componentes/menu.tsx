@@ -1,9 +1,9 @@
 'use client';
 
-import { ArrowDownUp, CalendarClock, ChartColumn, CreditCard, Gauge, Landmark, LayoutDashboard, LogOut, Menu as TresRiscos, Plus, Repeat, Settings, Tags, Target, X, type LucideIcon } from 'lucide-react';
+import { ArrowDownUp, CalendarClock, ChartColumn, CreditCard, Gauge, Landmark, LayoutDashboard, LogOut, Menu as TresRiscos, Repeat, Settings, Tags, Target, X, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef, type PointerEvent } from 'react';
+import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { sair } from '@/acoes/sessao';
 import type { Chave } from '@/lib/idioma';
 import { EsperaDoLink } from './espera';
@@ -24,6 +24,19 @@ const AJUSTES: Item[] = [{ href: '/categorias', nome: 'Categorias', icone: Tags 
 const GRUPOS = [[INICIO, LANCAMENTOS, VENCIMENTOS], [ORCAMENTO, METAS, FIXAS], [CONTAS, CARTOES, RELATORIOS]];
 // No celular, o mais usado fica na barra de baixo e o resto nos três riscos.
 const NO_MENU_DO_CELULAR = [[ORCAMENTO, METAS, FIXAS], [CONTAS, RELATORIOS], AJUSTES];
+
+/**
+ * Página pedida antes do toque abre na hora. Na lista do laptop, o pedido sai quando o mouse chega no botão;
+ * no celular não há mouse, então `prefetch` traz logo as poucas que estão à vista.
+ */
+function LinkDoMenu({ href, ativo, onClick, children }: { href: string; ativo: boolean; onClick: () => void; children: ReactNode }) {
+  const [perto, setPerto] = useState(false);
+  return (
+    <Link href={href} prefetch={perto || null} className="menu-item" aria-current={ativo ? 'page' : undefined} onPointerEnter={() => setPerto(true)} onFocus={() => setPerto(true)} onClick={onClick}>
+      {children}
+    </Link>
+  );
+}
 
 export function Menu({ nome, email, atrasados }: { nome: string; email: string; atrasados: number }) {
   const { t } = useTextos();
@@ -46,12 +59,12 @@ export function Menu({ nome, email, atrasados }: { nome: string; email: string; 
   const fechar = () => gaveta.current?.close();
   const link = ({ href, nome: chave, icone: I }: Item) => (
     <li key={href}>
-      <Link href={href} className="menu-item" aria-current={caminho === href ? 'page' : undefined} onClick={fechar}>
+      <LinkDoMenu href={href} ativo={caminho === href} onClick={fechar}>
         <I size={19} strokeWidth={1.8} aria-hidden />
         {t(chave)}
         {href === '/vencimentos' && atrasados > 0 && <b title={t('{n} em atraso', { n: atrasados })}>{atrasados}</b>}
         <EsperaDoLink />
-      </Link>
+      </LinkDoMenu>
     </li>
   );
   const pessoa = (
@@ -61,7 +74,7 @@ export function Menu({ nome, email, atrasados }: { nome: string; email: string; 
     </div>
   );
   const naBarra = ({ href, nome: chave, icone: I }: Item) => (
-    <Link href={href} aria-current={caminho === href ? 'page' : undefined}>
+    <Link href={href} prefetch aria-current={caminho === href ? 'page' : undefined}>
       <I size={21} strokeWidth={1.8} aria-hidden />{t(chave)}{href === '/vencimentos' && atrasados > 0 && <b aria-label={t('{n} em atraso', { n: atrasados })}>{atrasados}</b>}<EsperaDoLink />
     </Link>
   );
@@ -90,7 +103,7 @@ export function Menu({ nome, email, atrasados }: { nome: string; email: string; 
       <nav className="barra-celular" aria-label={t('Mais usadas')}>
         {naBarra(INICIO)}
         {naBarra(LANCAMENTOS)}
-        <button type="button" className="novo" onClick={() => abrir()} aria-label={t('Novo lançamento')}><Plus size={24} aria-hidden />{t('Lançar')}</button>
+        <button type="button" className="novo" onClick={() => abrir()} aria-label={t('Novo lançamento')}><i aria-hidden />{t('Lançar')}</button>
         {naBarra(VENCIMENTOS)}
         {naBarra(CARTOES)}
       </nav>

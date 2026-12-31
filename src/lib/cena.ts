@@ -1,4 +1,4 @@
-import { POSE, SIMBOLO_NA_MOEDA, type Onda, type Pose } from './moeda.ts';
+import { POSE, type Onda, type Pose } from './moeda.ts';
 
 // A coreografia da moeda. Cada função recebe o tempo, em segundos, e devolve a pose daquele instante.
 // Nada aqui guarda estado: o mesmo tempo dá sempre a mesma imagem.
@@ -141,18 +141,18 @@ export function espera(t: number, { x, chao, raio }: Palco): Pose {
 /* ───────── O voo até o logo de verdade ───────── */
 
 /**
- * Leva a moeda da pose em que está até o símbolo que já está na tela, com quantas cambalhotas se pedir.
- * Só depois de ficar de frente ela vira o desenho plano. A pose precisa ser sempre a mesma durante o voo.
+ * Leva a moeda da pose em que está até o logo que já está na tela, com quantas cambalhotas se pedir.
+ * Só depois de ficar de frente ela dá lugar à moeda parada do logo. A pose precisa ser sempre a mesma durante o voo.
  */
 export function voar(p: Pose, alvo: { x: number; y: number; lado: number }, e: number, cambalhotas: number): Pose {
   const deFrente = (Math.round(p.giroX / VOLTA) + cambalhotas) * VOLTA;
-  const raio = misturar(p.raio, alvo.lado / 2 / SIMBOLO_NA_MOEDA, e);
+  const raio = misturar(p.raio, alvo.lado / 2, e);
   const y = misturar(p.y, alvo.y, e) - p.raio * 0.5 * cambalhotas * arco(e);
   return {
     ...p, raio, y, x: misturar(p.x, alvo.x, e), chao: misturar(p.chao, alvo.y + raio, e), forma: misturar(p.forma, 1, e),
-    giroX: misturar(p.giroX, deFrente, entre(e, 0, 0.62)), giroY: p.giroY * (1 - entre(e, 0, 0.62)),
+    giroX: misturar(p.giroX, deFrente, entre(e, 0, 0.62)), giroY: misturar(p.giroY, Math.round(p.giroY / VOLTA) * VOLTA, entre(e, 0, 0.62)),
     alfa: 1 - entre(e, 0.6, 0.95), sombra: 1 - entre(e, 0, 0.25), luz: 9,
     ondas: p.ondas.map((o) => ({ ...o, alfa: o.alfa * (1 - entre(e, 0, 0.3)) })),
   };
 }
-export const simboloPlano = (e: number) => entre(e, 0.55, 0.85);
+export const moedaParada = (e: number) => entre(e, 0.55, 0.85);

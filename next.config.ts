@@ -12,6 +12,8 @@ const config: NextConfig = {
   experimental: {
     agentUpgrade: false,
     serverActions: { bodySizeLimit: '4mb' },
+    // Página buscada antes do toque vale por um minuto. Salvar qualquer coisa já descarta todas.
+    staleTimes: { static: 60 },
   },
 };
 

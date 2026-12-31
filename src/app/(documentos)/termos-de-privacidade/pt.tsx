@@ -78,6 +78,7 @@ export const pt: Documento = {
         <p>Se você trocar o tema ou o idioma em Configurações, a escolha fica nos cookies <strong>money_tema</strong> e <strong>money_idioma</strong> por até um ano. Eles guardam só essa preferência e nada sobre o seu dinheiro.</p>
         <p>No site, o cookie <strong>money_gravou</strong> guarda por um minuto e meio o número da sua última gravação, para a página seguinte já mostrar a novidade.</p>
         <p>Durante o cadastro, nome e e-mail ficam guardados temporariamente na aba do navegador. Assim você pode abrir estes termos e voltar sem digitar de novo. A senha não entra nesse rascunho, que é apagado quando a conta é criada ou a aba é fechada.</p>
+        <p>O navegador também anota que a animação de abertura já foi vista, para ela aparecer só na primeira visita.</p>
       </>,
     },
     {

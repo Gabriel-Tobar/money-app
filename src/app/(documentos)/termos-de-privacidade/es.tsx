@@ -78,6 +78,7 @@ export const es: Documento = {
         <p>Si cambias el tema o el idioma en Ajustes, la elección queda en las cookies <strong>money_tema</strong> y <strong>money_idioma</strong> hasta un año. Solo guardan esa preferencia y nada sobre tu dinero.</p>
         <p>En el sitio, la cookie <strong>money_gravou</strong> guarda durante un minuto y medio el número de tu último guardado, para que la página siguiente ya muestre la novedad.</p>
         <p>Mientras creas la cuenta, el nombre y el correo se guardan temporalmente en la pestaña del navegador. Así puedes abrir estos términos y volver sin escribirlos otra vez. La contraseña no entra en ese borrador, que se borra al crear la cuenta o cerrar la pestaña.</p>
+        <p>El navegador también anota que ya viste la animación de apertura, para que aparezca solo en la primera visita.</p>
       </>,
     },
     {

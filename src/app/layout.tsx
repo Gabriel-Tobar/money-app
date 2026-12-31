@@ -23,6 +23,8 @@ const leitura = localFont({
 export const generateMetadata = async (): Promise<Metadata> => ({
   title: { default: 'Money', template: '%s · Money' },
   description: (await textos()).t('Sua organização financeira: gastos, entradas, contas, cartões, orçamento e metas em um só lugar.'),
+  // No iPhone, o atalho da tela de início abre sem a barra do navegador, como já acontece no Android pelo manifest.
+  appleWebApp: { title: 'Money' },
 });
 export const generateViewport = async (): Promise<Viewport> => ({
   themeColor: (await preferencias()).tema === 'escuro' ? '#0e1613' : '#f2f5f3', width: 'device-width', initialScale: 1, viewportFit: 'cover',

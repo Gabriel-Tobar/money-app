@@ -12,7 +12,7 @@ const PACIENCIA = 2500;
  * Se o computador engasgar enquanto a página abre, a cena espera em vez de pular um pedaço. Mas só até a folga acabar:
  * numa máquina lenta ela perde quadros e termina na hora certa, em vez de rodar em câmera lenta.
  */
-export function tocar(caixa: HTMLElement, cena: { medir: () => void; quadro: (t: number) => Pose; aoFalhar: () => void }) {
+export function tocar(caixa: HTMLElement, cena: { medir: () => void; quadro: (t: number) => Pose; aoFalhar: () => void }, paciencia = PACIENCIA) {
   let vivo = true;
   let moeda: Moeda | null = null;
   let [id, t, antes, folga] = [0, 0, 0, FOLGA];
@@ -39,11 +39,11 @@ export function tocar(caixa: HTMLElement, cena: { medir: () => void; quadro: (t:
     cena.aoFalhar();
   };
   const chamada = performance.now();
-  const limite = setTimeout(desistir, PACIENCIA);
+  const limite = setTimeout(desistir, paciencia);
   criarMoeda(tela).then((m) => {
     clearTimeout(limite);
     // Com a placa de vídeo ocupada a página inteira pode ter parado, e o limite não teve como avisar.
-    if (performance.now() - chamada > PACIENCIA) desistir();
+    if (performance.now() - chamada > paciencia) desistir();
     if (!vivo) return m.destruir();
     moeda = m;
     regua.observe(caixa);
@@ -67,6 +67,8 @@ export function acharMarca() {
     const simbolo = el.querySelector<HTMLElement>('.simbolo');
     const texto = el.lastChild;
     if (!simbolo || !texto || !el.checkVisibility()) continue;
+    // Girando, a moeda do logo teria outra medida.
+    simbolo.style.animation = 'none';
     const s = simbolo.getBoundingClientRect();
     if (!s.width || s.bottom < 0 || s.top > innerHeight) continue;
     return { el, simbolo, alvo: { x: s.left + s.width / 2, y: s.top + s.height / 2, lado: s.width }, palavra: caixaDoTexto(texto), corpo: parseFloat(getComputedStyle(el).fontSize) };

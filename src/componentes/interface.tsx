@@ -2,15 +2,16 @@
 
 import { X } from 'lucide-react';
 import { unstable_rethrow } from 'next/navigation';
-import { startTransition, useEffect, useId, useRef, useState, useTransition, type FormEvent, type ReactNode } from 'react';
+import { startTransition, useId, useLayoutEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from 'react';
 import type { Resultado } from '@/lib/campos';
+import type { Chave } from '@/lib/idioma';
 import { CORES } from '@/banco/padroes';
 import { NOMES_DOS_ICONES } from '@/lib/icones';
 import { useAvisos } from './avisos';
 import { Icone } from './icone';
 import { useTextos } from './textos';
 
-type Erro = { erro: string; campo?: string };
+export type Erro = { erro: string; campo?: string };
 
 type Opcoes<T> = {
   aoConcluir?: (dados?: T) => void;
@@ -18,6 +19,12 @@ type Opcoes<T> = {
   errosEmAviso?: boolean;
   /** Conclui assim que a resposta chega, sem esperar a página atualizada. */
   naHora?: boolean;
+  /** Muda a tela antes da resposta. Vale para estado de `useOptimistic`, que se desfaz sozinho se der errado. */
+  jaMostrar?: () => void;
+  /** Aviso que fica na tela enquanto o servidor trabalha. O resultado, bom ou ruim, entra no lugar dele. */
+  andamento?: Chave;
+  /** Devolve `true` quando a própria tela já mostra o erro. */
+  aoFalhar?: (erro: Erro) => boolean;
 };
 
 /** Roda uma ação do servidor cuidando de espera, erro e aviso. */
@@ -25,28 +32,38 @@ export function useAcao() {
   const { t } = useTextos();
   const [pendente, iniciar] = useTransition();
   const [erro, setErro] = useState<Erro | null>(null);
-  const avisar = useAvisos();
+  const { avisar, tirar } = useAvisos();
 
   function executar<T>(acao: () => Promise<Resultado<T>>, opcoes: Opcoes<T> = {}) {
     setErro(null);
+    const lugar = opcoes.andamento && avisar(t(opcoes.andamento), { tipo: 'andamento' });
     iniciar(async () => {
+      opcoes.jaMostrar?.();
       let r: Resultado<T>;
       try {
         r = await acao();
       } catch (e) {
-        unstable_rethrow(e);
-        r = { ok: false, erro: 'Não deu para concluir agora. Confira se o Money continua rodando e tente de novo.' };
+        try {
+          unstable_rethrow(e);
+        } catch (desvio) {
+          if (lugar) tirar(lugar);
+          throw desvio;
+        }
+        r = { ok: false, erro: 'Não deu para concluir agora. Confira a conexão e tente de novo.' };
       }
       if (!r.ok) {
-        if (opcoes.errosEmAviso) avisar(t(r.erro, r.troca), { tipo: 'erro' });
-        else setErro({ erro: t(r.erro, r.troca), campo: r.campo });
+        const falha = { erro: t(r.erro, r.troca), campo: r.campo };
+        if (opcoes.aoFalhar?.(falha)) {
+          if (lugar) tirar(lugar);
+        } else if (lugar || opcoes.errosEmAviso) avisar(falha.erro, { tipo: 'erro' }, lugar);
+        else setErro(falha);
         return;
       }
       const concluir = () => {
         if (r.ok && r.mensagem) {
           const { desfazer } = opcoes;
-          avisar(t(r.mensagem, r.troca), desfazer && { acao: { rotulo: t('Desfazer'), fazer: () => executar(desfazer, { errosEmAviso: true }) } });
-        }
+          avisar(t(r.mensagem, r.troca), desfazer && { acao: { rotulo: t('Desfazer'), fazer: () => executar(desfazer, { errosEmAviso: true }) } }, lugar);
+        } else if (lugar) tirar(lugar);
         if (r.ok) opcoes.aoConcluir?.(r.dados);
       };
       // A página atualizada chega um pouco depois da resposta, e mais ainda se outra pessoa estiver salvando.
@@ -63,15 +80,20 @@ export function useAcao() {
   return { pendente, erro, executar, enviar, limparErro: () => setErro(null) };
 }
 
-export function Janela({ aberta, aoFechar, titulo, tamanho, children }: { aberta: boolean; aoFechar: () => void; titulo: string; tamanho?: 'larga' | 'estreita'; children: ReactNode }) {
+export function Janela({ aberta, aoFechar, titulo, tamanho, children }: { aberta: boolean; aoFechar: () => void; titulo: string; tamanho?: 'larga' | 'estreita' | 'lancar'; children: ReactNode }) {
   const { t } = useTextos();
   const ref = useRef<HTMLDialogElement>(null);
   const idTitulo = useId();
   const cliqueNoFundo = useRef(false);
-  useEffect(() => {
-    if (aberta && !ref.current?.open) ref.current?.showModal();
+  const [abriu, setAbriu] = useState(false);
+  useLayoutEffect(() => {
+    if (aberta && !ref.current!.open) ref.current!.showModal();
+    setAbriu(aberta);
   }, [aberta]);
   if (!aberta) return null;
+  // O campo com autoFocus só recebe o cursor se entrar com a janela já aberta. No celular isso chama o teclado,
+  // e a única janela desenhada para dividir a tela com ele é a de lançar.
+  const mostrar = abriu || (tamanho !== 'lancar' && matchMedia('(pointer: coarse)').matches);
   return (
     <dialog
       ref={ref}
@@ -85,13 +107,13 @@ export function Janela({ aberta, aoFechar, titulo, tamanho, children }: { aberta
         <h2 id={idTitulo}>{titulo}</h2>
         <button type="button" className="botao-icone" onClick={aoFechar} aria-label={t('Fechar')}><X size={20} /></button>
       </div>
-      <div className="janela-corpo">{children}</div>
+      <div className="janela-corpo">{mostrar && children}</div>
     </dialog>
   );
 }
 
 export function Campo({ nome, rotulo, erro, dica, opcional, children }: {
-  nome: string; rotulo: string; erro?: Erro | null; dica?: ReactNode; opcional?: boolean;
+  nome: string; rotulo: ReactNode; erro?: Erro | null; dica?: ReactNode; opcional?: boolean;
   children: (p: { id: string; name: string; 'aria-invalid': boolean; 'aria-describedby': string | undefined }) => ReactNode;
 }) {
   const { t } = useTextos();

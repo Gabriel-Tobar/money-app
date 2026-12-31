@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useOptimistic, useState } from 'react';
 import { marcarPago } from '@/acoes/lancamentos';
 import type { Lancamento } from '@/banco/tipos';
 import type { Textos } from '@/lib/idioma';
@@ -30,7 +30,8 @@ export function Linha({ l, hoje, vencimento, comData, naFatura }: { l: Lancament
   const x = useTextos();
   const { t, dado, formatar, diaCurto, distancia } = x;
   const { abrir } = useLancamento();
-  const { executar, pendente } = useAcao();
+  const { executar } = useAcao();
+  const [feito, marcarFeito] = useOptimistic(false);
   const [apagando, setApagando] = useState(false);
   const aberto = l.pago_em === null;
   const atrasado = aberto && l.data < hoje;
@@ -52,7 +53,7 @@ export function Linha({ l, hoje, vencimento, comData, naFatura }: { l: Lancament
       {(aberto || l.tipo === 'fatura') && (
         <div className="linha-acoes">
           {aberto
-            ? <button type="button" className="botao botao-suave botao-p" disabled={pendente} onClick={() => executar(() => marcarPago(l.id, true), { desfazer: () => marcarPago(l.id, false), errosEmAviso: true })}><Check size={15} aria-hidden />{rotulo}</button>
+            ? <button type="button" className={`botao botao-p ${feito ? 'botao-primario feito' : 'botao-suave'}`} disabled={feito} onClick={() => executar(() => marcarPago(l.id, true), { jaMostrar: () => marcarFeito(true), desfazer: () => marcarPago(l.id, false), errosEmAviso: true })}><Check size={15} aria-hidden />{rotulo}</button>
             : <button type="button" className="botao-icone" onClick={() => setApagando(true)} aria-label={t('Desfazer pagamento')}><Trash2 size={17} /></button>}
         </div>
       )}

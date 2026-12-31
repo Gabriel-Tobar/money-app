@@ -78,6 +78,7 @@ export const en: Documento = {
         <p>If you change the theme or the language in Settings, the choice is kept in the <strong>money_tema</strong> and <strong>money_idioma</strong> cookies for up to a year. They hold only that preference and nothing about your money.</p>
         <p>On the website, the <strong>money_gravou</strong> cookie keeps the number of your last save for a minute and a half, so the next page already shows it.</p>
         <p>During sign-up, your name and email are kept temporarily in the browser tab, so you can open these terms and come back without typing them again. The password is never part of that draft, which is erased when the account is created or the tab is closed.</p>
+        <p>The browser also notes that you have already seen the opening animation, so it only plays on the first visit.</p>
       </>,
     },
     {

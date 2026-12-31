@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { criarConta, entrar } from '@/acoes/sessao';
 import type { Textos } from '@/lib/idioma';
+import { moldar } from '@/lib/moeda';
 import { useCarregamento } from './carregamento';
 import { Campo, ErroGeral, useAcao } from './interface';
 import { useTextos } from './textos';
@@ -25,16 +26,18 @@ const termos = ({ t }: Textos) => ({
   privacidade: <Link href="/termos-de-privacidade">{t('Termos de privacidade')}</Link>,
 });
 
-function useEntrada() {
+function useEntrada(nova: boolean) {
   const router = useRouter();
   const carregar = useCarregamento();
   const acao = useAcao();
   const abrir = () => {
     sessionStorage.removeItem(RASCUNHO);
-    carregar();
+    carregar(nova);
     router.push('/inicio');
   };
-  return { ...acao, abrir };
+  // Enquanto o servidor confere a senha, a moeda da entrada já vai sendo feita.
+  const adiantar = () => void moldar().catch(() => {});
+  return { ...acao, abrir, adiantar };
 }
 
 function CampoDeSenha({ nome, rotulo, erro, dica, completar }: { nome: string; rotulo: string; erro: { erro: string; campo?: string } | null; dica?: string; completar: string }) {
@@ -57,12 +60,12 @@ function CampoDeSenha({ nome, rotulo, erro, dica, completar }: { nome: string; r
 export function Entrar() {
   const x = useTextos();
   const { t, rico } = x;
-  const { enviar, erro, pendente, abrir } = useEntrada();
+  const { enviar, erro, pendente, abrir, adiantar } = useEntrada(false);
   return (
     <>
       <h1>{t('Entre na sua conta')}</h1>
       <Abas atual="entrar" />
-      <form className="campos" noValidate onSubmit={enviar(entrar, abrir, true)}>
+      <form className="campos" noValidate onSubmit={enviar(entrar, abrir, true)} onSubmitCapture={adiantar}>
         <Campo nome="email" rotulo={t('E-mail')} erro={erro}>
           {(p) => <input {...p} className="entrada" type="email" autoComplete="email" autoFocus />}
         </Campo>
@@ -80,7 +83,7 @@ const RASCUNHO = 'money:cadastro';
 export function CriarConta() {
   const x = useTextos();
   const { t, rico } = x;
-  const { enviar, erro, pendente, abrir } = useEntrada();
+  const { enviar, erro, pendente, abrir, adiantar } = useEntrada(true);
   const form = useRef<HTMLFormElement>(null);
 
   // Quem sai para ler os termos volta com nome e e-mail ainda preenchidos. A senha nunca é guardada.
@@ -102,7 +105,7 @@ export function CriarConta() {
     <>
       <h1>{t('Crie sua conta')}</h1>
       <Abas atual="criar" />
-      <form ref={form} className="campos" noValidate onSubmit={enviar(criarConta, abrir, true)} onChange={guardar}>
+      <form ref={form} className="campos" noValidate onSubmit={enviar(criarConta, abrir, true)} onSubmitCapture={adiantar} onChange={guardar}>
         <Campo nome="nome" rotulo={t('Nome')} erro={erro}>
           {(p) => <input {...p} className="entrada" autoComplete="name" autoFocus />}
         </Campo>

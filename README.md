@@ -20,6 +20,11 @@ e veja para onde o dinheiro foi. No laptop e no celular. 📱
 
 </div>
 
+<picture>
+  <source srcset="docs/apresentacao.avif" type="image/avif">
+  <img src="docs/apresentacao.jpg" alt="Vídeo de apresentação do Money: a moeda, o tour pelas telas e o app no celular" width="100%">
+</picture>
+
 <img src="docs/inicio.jpg" alt="Tela de início do Money, com saldo em contas, entradas, gastos, ritmo de gastos e próximos vencimentos">
 
 ## 📖 O que é o Money

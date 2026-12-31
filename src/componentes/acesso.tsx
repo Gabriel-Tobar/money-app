@@ -11,12 +11,16 @@ import { useCarregamento } from './carregamento';
 import { Campo, ErroGeral, useAcao } from './interface';
 import { useTextos } from './textos';
 
-function Abas({ atual }: { atual: 'entrar' | 'criar' }) {
+/** `para`: aonde ir depois de entrar, quando foi um assistente que pediu para conectar. */
+type Volta = { para: string | null };
+
+function Abas({ atual, para }: { atual: 'entrar' | 'criar' } & Volta) {
   const { t } = useTextos();
+  const volta = para ? `?para=${encodeURIComponent(para)}` : '';
   return (
   <nav className="segmentos" aria-label={t('Acesso')}>
-    <Link href="/entrar" replace aria-current={atual === 'entrar' ? 'page' : undefined}>{t('Já tenho login')}</Link>
-    <Link href="/criar-conta" replace aria-current={atual === 'criar' ? 'page' : undefined}>{t('Criar conta')}</Link>
+    <Link href={`/entrar${volta}`} replace aria-current={atual === 'entrar' ? 'page' : undefined}>{t('Já tenho login')}</Link>
+    <Link href={`/criar-conta${volta}`} replace aria-current={atual === 'criar' ? 'page' : undefined}>{t('Criar conta')}</Link>
   </nav>
   );
 }
@@ -26,17 +30,18 @@ const termos = ({ t }: Textos) => ({
   privacidade: <Link href="/termos-de-privacidade">{t('Termos de privacidade')}</Link>,
 });
 
-function useEntrada(nova: boolean) {
+function useEntrada(nova: boolean, para: string | null) {
   const router = useRouter();
   const carregar = useCarregamento();
   const acao = useAcao();
   const abrir = () => {
     sessionStorage.removeItem(RASCUNHO);
+    if (para) return location.assign(para);
     carregar(nova);
     router.push('/inicio');
   };
   // Enquanto o servidor confere a senha, a moeda da entrada já vai sendo feita.
-  const adiantar = () => void moldar().catch(() => {});
+  const adiantar = () => void (para || moldar().catch(() => {}));
   return { ...acao, abrir, adiantar };
 }
 
@@ -57,14 +62,14 @@ function CampoDeSenha({ nome, rotulo, erro, dica, completar }: { nome: string; r
   );
 }
 
-export function Entrar() {
+export function Entrar({ para }: Volta) {
   const x = useTextos();
   const { t, rico } = x;
-  const { enviar, erro, pendente, abrir, adiantar } = useEntrada(false);
+  const { enviar, erro, pendente, abrir, adiantar } = useEntrada(false, para);
   return (
     <>
       <h1>{t('Entre na sua conta')}</h1>
-      <Abas atual="entrar" />
+      <Abas atual="entrar" para={para} />
       <form className="campos" noValidate onSubmit={enviar(entrar, abrir, true)} onSubmitCapture={adiantar}>
         <Campo nome="email" rotulo={t('E-mail')} erro={erro}>
           {(p) => <input {...p} className="entrada" type="email" autoComplete="email" autoFocus />}
@@ -80,10 +85,10 @@ export function Entrar() {
 
 const RASCUNHO = 'money:cadastro';
 
-export function CriarConta() {
+export function CriarConta({ para }: Volta) {
   const x = useTextos();
   const { t, rico } = x;
-  const { enviar, erro, pendente, abrir, adiantar } = useEntrada(true);
+  const { enviar, erro, pendente, abrir, adiantar } = useEntrada(true, para);
   const form = useRef<HTMLFormElement>(null);
 
   // Quem sai para ler os termos volta com nome e e-mail ainda preenchidos. A senha nunca é guardada.
@@ -104,7 +109,7 @@ export function CriarConta() {
   return (
     <>
       <h1>{t('Crie sua conta')}</h1>
-      <Abas atual="criar" />
+      <Abas atual="criar" para={para} />
       <form ref={form} className="campos" noValidate onSubmit={enviar(criarConta, abrir, true)} onSubmitCapture={adiantar} onChange={guardar}>
         <Campo nome="nome" rotulo={t('Nome')} erro={erro}>
           {(p) => <input {...p} className="entrada" autoComplete="name" autoFocus />}

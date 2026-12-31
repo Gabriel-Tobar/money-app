@@ -21,7 +21,7 @@ export const en: Documento = {
         <p>To use the system you create an account with a name, an email and a password. The email identifies you when you log in. The password needs at least 8 characters.</p>
         <ul>
           <li>You are responsible for what is done with your access.</li>
-          <li>If you suspect someone found out your password, change it in Settings. That ends the session in every other browser.</li>
+          <li>If you suspect someone found out your password, change it in Settings. That ends the session in every other browser, turns off notifications on your other devices and disconnects Muse.</li>
           <li>Each account sees only its own records. People who share the same Money with you can’t see your data through the system.</li>
         </ul>
         <p>Money doesn’t send emails, so there is no automatic password recovery. Keep yours somewhere safe.</p>
@@ -43,6 +43,8 @@ export const en: Documento = {
         <p>Money is not a financial or payment institution. It doesn’t hold money, make transfers, pay bills or connect to your bank account.</p>
         <p>When you mark something as paid or record a card bill payment, that is a note. The actual payment has to be made at your bank.</p>
         <p>Charts, forecasts and notices are there to inform. They are not financial, accounting, tax or investment advice. For important decisions, talk to a qualified professional.</p>
+        <p>“In the red” refers to the limit you choose for the month, not to the state of your bank account. Notifications depend on your device and on the browser’s service and may be late or never arrive, so don’t rely on them alone to pay on time.</p>
+        <p>Muse is an assistant by Meta, with its own terms. It may misunderstand what you asked: check in Money what it added.</p>
       </>,
     },
     {

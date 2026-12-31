@@ -2,8 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { desligarOutrosAparelhos } from '@/banco/aparelhos';
 import { rodar, um } from '@/banco/conexao';
+import { desligarConexoes } from '@/banco/conexoes';
 import { buscarPorEmail, embaralharSenha, fecharOutrasSessoes, senhaConfere } from '@/banco/usuarios';
+import { idDoAparelho } from '@/lib/aparelho';
 import { ErroDeCampo, texto, type Resultado } from '@/lib/campos';
 import { salvar } from '@/lib/gravar';
 import { apagarCookie, exigirUsuario, tokenAtual } from '@/lib/sessao';
@@ -33,7 +36,10 @@ export async function trocarSenha(fd: FormData): Promise<Resultado> {
     if (nova !== String(fd.get('confirmar') ?? '')) throw new ErroDeCampo('confirmar', 'As duas senhas estão diferentes.');
     rodar('UPDATE usuarios SET senha = ? WHERE id = ?', await embaralharSenha(nova), u.id);
     fecharOutrasSessoes(u.id, (await tokenAtual())!);
-    return { ok: true, mensagem: 'Senha trocada. Outros navegadores precisarão entrar de novo.' };
+    desligarOutrosAparelhos(u.id, (await idDoAparelho()) ?? 0);
+    const tinhaMuse = desligarConexoes(u.id);
+    revalidatePath('/', 'layout');
+    return { ok: true, mensagem: tinhaMuse ? 'Senha trocada. Outros navegadores e o Muse precisarão entrar de novo.' : 'Senha trocada. Outros navegadores precisarão entrar de novo.' };
   });
 }
 

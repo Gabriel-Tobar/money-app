@@ -1,9 +1,17 @@
 import { Download } from 'lucide-react';
+import { headers } from 'next/headers';
 import Link from 'next/link';
+import { escolhas } from '@/banco/aparelhos';
 import { CAMINHO_DO_BANCO, NUVEM } from '@/banco/conexao';
+import { conexoes } from '@/banco/conexoes';
 import { Aparencia } from '@/componentes/aparencia';
 import { ApagarConta, Perfil, Senha } from '@/componentes/configuracoes';
+import { Muse } from '@/componentes/muse';
+import { Notificacoes } from '@/componentes/notificacoes';
 import { Folha, Topo } from '@/componentes/pagina';
+import { aparelhoAtual } from '@/lib/aparelho';
+import { diaDaHora } from '@/lib/datas';
+import { enderecoDoSite } from '@/lib/oauth';
 import { preferencias, textos, titulo } from '@/lib/preferencias';
 import { exigirUsuario } from '@/lib/sessao';
 
@@ -11,12 +19,15 @@ export const generateMetadata = titulo('Configurações');
 
 export default async function Configuracoes() {
   const u = await exigirUsuario();
-  const { t, rico } = await textos();
+  const { t, rico, diaPorExtenso } = await textos();
+  const ligadas = conexoes(u.id).map((c) => ({ ...c, desde: diaPorExtenso(diaDaHora(c.criado_em)) }));
   return (
     <>
       <Topo titulo={t('Configurações')} />
       <div className="grade">
         <Folha className="c12" titulo={t('Aparência e idioma')}><Aparencia tema={(await preferencias()).tema} /></Folha>
+        <Folha className="c6" titulo={t('Notificações')}><Notificacoes ligado={(await aparelhoAtual(u.id)) !== null} escolhas={escolhas(u.id)} /></Folha>
+        <Folha className="c6" titulo={t('Muse no WhatsApp')}><Muse site={NUVEM ? enderecoDoSite(await headers()) : null} conexoes={ligadas} /></Folha>
         <Folha className="c6" titulo={t('Perfil')}><Perfil nome={u.nome} email={u.email} /></Folha>
         <Folha className="c6" titulo={t('Senha')}><Senha /></Folha>
         <Folha className="c6" titulo={t('Seus dados')}>

@@ -42,6 +42,9 @@ Ele **não é banco** e não se conecta a nenhum. Você anota o que entrou e o q
 | 🔎 **Lançamentos** | Todos os registros com busca, filtros por tipo, categoria e conta |
 | 📥 **Importar extrato** | Arquivos OFX e CSV do banco, com categoria sugerida e sem repetir o que já entrou |
 | 📅 **Vencimentos** | O que falta pagar e receber, com o que atrasou no topo |
+| 🚦 **Limite do mês** | Escolha até quanto quer gastar. O Money mostra quanto falta, por dia, e avisa quando você entra no vermelho |
+| 🔔 **Notificações** | Depois de cada gasto, quanto ainda dá para gastar. De manhã, as contas que vencem. Na segunda, como vai o mês |
+| 💬 **Muse no WhatsApp** | Peça ao assistente da Meta: “gastei 50 no mercado”, “quanto ainda posso gastar?” |
 | 🎯 **Orçamento e metas** | Limite por categoria no mês e quanto falta para cada plano |
 | 🔁 **Contas fixas** | Aluguel, salário e assinaturas lançados sozinhos |
 | 💳 **Cartões** | Faturas, parcelas e limite usado, inclusive das parcelas que ainda vão vencer |
@@ -65,6 +68,33 @@ Ele **não é banco** e não se conecta a nenhum. Você anota o que entrou e o q
 <img src="docs/celular-escuro.jpg" alt="Cartões no celular, no tema escuro" width="240">
 
 </div>
+
+## 🔔 Notificações
+
+1. No celular, abra o app e adicione à tela de início. No iPhone é obrigatório: a Apple só entrega notificação a site que está lá.
+2. Abra o Money pela moeda e toque em **Ligar notificações**, no Início ou em Configurações.
+3. Em Início ou Orçamento, escolha o **limite do mês**. Sem ele, o Money não tem como dizer quanto falta.
+
+Cada pessoa escolhe o que quer receber, e o texto chega no idioma do aparelho. O conteúdo vai cifrado: o serviço do navegador entrega sem conseguir ler.
+
+## 💬 Muse, o assistente da Meta
+
+O Money tem um servidor [MCP](https://modelcontextprotocol.io) em `/mcp`, e o Muse conversa com ele. Em **Configurações → Muse no WhatsApp** há uma mensagem pronta para colar na conversa. O Muse devolve um link, você entra no Money e escolhe entre **Ver e anotar** e **Só ver**.
+
+| O Muse consegue | Como pedir |
+|---|---|
+| Dizer quanto ainda dá para gastar | “como está meu mês?” |
+| Procurar gastos | “quanto gastei com delivery em dezembro?” |
+| Lembrar do que vence | “o que vence esta semana?” |
+| Ver saldo e cartões | “quanto sobrou de limite no cartão?” |
+| Anotar gasto, entrada e compra parcelada | “gastei 52,90 no mercado, no cartão roxo” |
+| Desfazer o que ele anotou | “apaga esse último” |
+| Marcar conta como paga | “já paguei a internet” |
+| Mudar o limite do mês | “meu limite agora é 2.000” |
+
+Ele nunca apaga o que você fez pelo app, e desconectar em Configurações vale na hora. O Muse está chegando aos poucos no WhatsApp: se a conversa de lá não aceitar conectores, use o app do Muse ou [muse.ai](https://muse.ai).
+
+Funciona só no site publicado, porque o Muse não alcança o seu computador.
 
 ## 💻 Rodar no seu computador
 
@@ -93,7 +123,7 @@ Quer ver com números antes? Rode `npm run exemplo` e entre com `demo@money.loca
 
 É SQLite, o mesmo arquivo nos dois lugares:
 
-- **💻 No computador:** `data/money.db`. Nada sai da máquina.
+- **💻 No computador:** `data/money.db`. Nada sai da máquina, a não ser as notificações, se você ligar.
 - **☁️ Na Vercel:** o disco de lá é temporário, então o arquivo fica, comprimido, em um [Blob](https://vercel.com/docs/vercel-blob) **privado**. O Money busca o arquivo antes de ler e só confirma que salvou depois que o Blob aceitou.
 
 O que acontece quando duas pessoas salvam ao mesmo tempo? A segunda gravação é recusada pelo Blob, o Money traz a versão nova e aplica a mudança por cima. Nenhuma das duas se perde.
@@ -108,6 +138,7 @@ O arquivo `data/` nunca vai para o repositório.
 - 🍪 Sessão em cookie `httpOnly`, com validade de 30 dias. O banco guarda só um resumo do código
 - 🧱 Toda consulta confere de quem é o registro antes de mostrar ou alterar
 - ⏳ Pausa depois de cinco senhas erradas seguidas
+- 🤝 O Muse entra por OAuth 2.1 com PKCE, sem ver a sua senha. Só endereços da Meta podem receber a autorização
 - 📜 [Termos de uso](https://money-app-beta-pearl.vercel.app/termos-de-uso) e [Termos de privacidade](https://money-app-beta-pearl.vercel.app/termos-de-privacidade) nos três idiomas
 
 ## 🧭 Por dentro
@@ -118,9 +149,11 @@ src/
 ├─ acoes/          tudo o que grava, chamado pelos formulários
 ├─ banco/          esquema, consultas e o guardião que sincroniza com a Vercel
 ├─ componentes/    peças da interface
-└─ lib/            datas, dinheiro, idiomas, importação e leitura do texto rápido
-testes/            regras de cálculo, idiomas e gravação na nuvem
+├─ lib/            datas, dinheiro, idiomas, notificações e leitura do texto rápido
+└─ muse/           o que o assistente pode ver e fazer
+testes/            regras de cálculo, idiomas, Muse e gravação na nuvem
 public/motion/     animação da tela de carregamento
+public/sw.js       recebe as notificações no aparelho
 ```
 
 Os valores são guardados em centavos e as datas em texto (`AAAA-MM-DD`), para não errar arredondamento nem fuso.
@@ -130,6 +163,8 @@ Os valores são guardados em centavos e as datas em texto (`AAAA-MM-DD`), para n
 1. Faça um fork e importe o repositório na [Vercel](https://vercel.com/new).
 2. No projeto, abra **Storage**, crie um **Blob** com acesso **privado** na região de São Paulo (`gru1`) e conecte.
 3. Publique de novo. Cada `git push` na `main` atualiza o site.
+
+As notificações da manhã saem às 9h, pelo agendamento que já está no `vercel.json`. As chaves de notificação e do Muse são criadas sozinhas no primeiro uso.
 
 Para mudar o limite de contas, crie a variável `MONEY_MAX_CONTAS`.
 

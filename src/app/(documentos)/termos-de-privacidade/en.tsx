@@ -15,9 +15,11 @@ export const en: Documento = {
           <tbody>
             <tr><td>Name and email</td><td>Identifying you at login and in the panel.</td></tr>
             <tr><td>Password</td><td>Protecting your access. Only a scrambled version is stored, and the original can’t be read from it.</td></tr>
-            <tr><td>Transactions, accounts, cards, budgets and goals</td><td>Working out balances, card bills, charts and reports.</td></tr>
+            <tr><td>Transactions, accounts, cards, budgets, monthly limit and goals</td><td>Working out balances, card bills, charts, reports and how much is left to spend.</td></tr>
             <tr><td>The date you accepted the terms</td><td>Recording your consent.</td></tr>
             <tr><td>Open sessions</td><td>Keeping you logged in for up to 30 days in each browser.</td></tr>
+            <tr><td>Devices with notifications on</td><td>Knowing where to send alerts, only if you turn them on.</td></tr>
+            <tr><td>Connected assistants, such as Muse</td><td>Recognising the assistant you authorised and what it can do.</td></tr>
           </tbody>
         </table></div>
       </>,
@@ -50,10 +52,12 @@ export const en: Documento = {
     },
     {
       id: 'compartilhamento', titulo: 'Who it is shared with',
-      resumo: 'no one, apart from the website’s hosting.',
+      resumo: 'no one, apart from the website’s hosting and what you turn on yourself: notifications and Muse.',
       texto: <>
-        <p>Money doesn’t sell, rent or send your data to third parties. There are no ads, tracking tools or behaviour analytics.</p>
+        <p>Money doesn’t sell, rent or send your data to third parties on its own. There are no ads, tracking tools or behaviour analytics.</p>
         <p>When you use the website, Vercel stores the file and handles the requests, only so the system can work. With Money installed on a computer, not even that happens.</p>
+        <p><strong>Notifications:</strong> if you turn them on, alerts go through your browser’s service, run by Google, Apple, Mozilla or Microsoft. The content is encrypted and only your device can read it. You can turn them off in Settings.</p>
+        <p><strong>Muse:</strong> if you connect Meta’s assistant, it checks Money to answer in the chat. The expenses, accounts, cards and limits it reads reach Meta and follow Meta’s privacy rules. You choose whether it only views or also adds. When you disconnect it in Settings it loses access right away, but what was already said in the chat stays there.</p>
         <p>Your data also leaves the system when you export a file yourself. From then on, looking after that file is up to you.</p>
       </>,
     },
@@ -72,10 +76,11 @@ export const en: Documento = {
     },
     {
       id: 'cookies', titulo: 'Cookies and browser storage',
-      resumo: 'one cookie for the login and two to remember the theme and the language.',
+      resumo: 'one cookie for the login and others to remember your choices in this browser.',
       texto: <>
         <p>Money uses a cookie called <strong>money_sessao</strong>, needed to know that you are logged in. It goes away when you log out or when it expires.</p>
         <p>If you change the theme or the language in Settings, the choice is kept in the <strong>money_tema</strong> and <strong>money_idioma</strong> cookies for up to a year. They hold only that preference and nothing about your money.</p>
+        <p>If you turn on notifications, the <strong>money_aparelho</strong> cookie remembers for up to a year which of your devices this is, so that only this one is turned off. The browser also notes if you dismissed the invitation to turn them on.</p>
         <p>On the website, the <strong>money_gravou</strong> cookie keeps the number of your last save for a minute and a half, so the next page already shows it.</p>
         <p>During sign-up, your name and email are kept temporarily in the browser tab, so you can open these terms and come back without typing them again. The password is never part of that draft, which is erased when the account is created or the tab is closed.</p>
         <p>The browser also notes that you have already seen the opening animation, so it only plays on the first visit.</p>
@@ -107,13 +112,14 @@ export const en: Documento = {
     {
       id: 'mudancas', titulo: 'Changes to this text',
       resumo: 'if the way data is handled changes, this text changes first.',
-      texto: <p>The effective date is at the top of the page. If Money ever starts sending your data to anyone else, that will have to be described here and depend on your consent.</p>,
+      texto: <p>The effective date is at the top of the page. If Money ever starts sending your data to anyone beyond what is listed here, that will have to be described first and depend on your consent.</p>,
     },
     {
       id: 'perguntas', titulo: 'Frequently asked questions',
       texto: <Perguntas itens={[
         ['Can anyone see my expenses?', 'Through the system, only someone who logs in with your email and password. Whoever runs the installation has access to the database file.'],
         ['Does Money access my bank account?', 'No. You type in transactions or import a statement you downloaded from the bank.'],
+        ['Does Muse see everything I have in Money?', 'Only if you connect it. It sees transactions, accounts, cards, due dates and the monthly limit. Your password, email and goals are not sent.'],
         ['What happens to the statement I import?', 'The file is read on the spot and discarded. Only the transactions you confirm are kept.'],
         ['Can I use it without internet?', 'Installed on a computer, yes. On the website, you need to be connected.'],
       ]} />,

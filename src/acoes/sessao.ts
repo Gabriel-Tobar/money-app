@@ -1,7 +1,9 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { abrirSessao, buscarPorEmail, criarUsuario, embaralharSenha, fecharSessao, lotado, MAXIMO_DE_CONTAS, senhaConfere } from '@/banco/usuarios';
+import { desligarAparelho } from '@/banco/aparelhos';
+import { abrirSessao, buscarPorEmail, criarUsuario, embaralharSenha, fecharSessao, lotado, MAXIMO_DE_CONTAS, senhaConfere, usuarioDaSessao } from '@/banco/usuarios';
+import { esquecerEsteAparelho, idDoAparelho } from '@/lib/aparelho';
 import { ErroDeCampo, tentar, texto, type Resultado } from '@/lib/campos';
 import { gravar, prepararBanco } from '@/lib/gravar';
 import { apagarCookie, guardarCookie, tokenAtual } from '@/lib/sessao';
@@ -68,7 +70,16 @@ export async function criarConta(fd: FormData): Promise<Resultado> {
 
 export async function sair() {
   const token = await tokenAtual();
-  if (token) await gravar(() => fecharSessao(token));
+  const aparelho = await idDoAparelho();
+  if (token) {
+    await gravar(() => {
+      // Quem saiu não recebe mais notificação neste aparelho, que pode ficar com outra pessoa.
+      const usuario = usuarioDaSessao(token);
+      if (usuario && aparelho) desligarAparelho(usuario.id, aparelho);
+      fecharSessao(token);
+    });
+  }
   await apagarCookie();
+  await esquecerEsteAparelho();
   redirect('/entrar');
 }

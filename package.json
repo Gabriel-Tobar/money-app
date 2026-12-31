@@ -15,17 +15,21 @@
     "exemplo": "node scripts/exemplo.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "@vercel/blob": "^3.0.1",
     "lottie-web": "^5.13.0",
     "lucide-react": "^1.97.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "web-push": "^4.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4",
     "typescript": "^7.1.2"
   }
 }

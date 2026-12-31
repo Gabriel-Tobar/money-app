@@ -7,9 +7,12 @@ import { PagarFatura } from '@/componentes/faturas';
 import { Colunas, Grafico, Linhas } from '@/componentes/graficos';
 import { Selo } from '@/componentes/icone';
 import { NovoLancamento } from '@/componentes/lancamento';
+import { LimiteDoMes } from '@/componentes/limite';
 import { Linha } from '@/componentes/linha';
+import { ConviteDeNotificacoes } from '@/componentes/notificacoes';
 import { Folha, Medidor, Topo, Valor, Vazio } from '@/componentes/pagina';
 import { SeletorDePeriodo } from '@/componentes/periodo';
+import { aparelhoAtual } from '@/lib/aparelho';
 import { fimDoMes, hoje, maiuscula, mesDe, somarDias, somarMes } from '@/lib/datas';
 import type { Textos } from '@/lib/idioma';
 import { endereco, lerTexto, type Busca } from '@/lib/painel';
@@ -66,6 +69,7 @@ export default async function Inicio({ searchParams }: { searchParams: Busca }) 
     <>
       <Faixa saudacao={saudacao} data={t('{semana}, {dia}', { semana: maiuscula(diaDaSemana(agora)), dia: diaPorExtenso(agora) })} />
       <Topo titulo={t('Início')}><SeletorDePeriodo periodo={periodo} caminho="/inicio" /><NovoLancamento /></Topo>
+      {!(await aparelhoAtual(u.id)) && <ConviteDeNotificacoes />}
       {novato && <PrimeirosPassos temCartao={cartoes.length > 0} temLimite={orcamentos.length > 0} temMeta={metas.length > 0} saldoAjustado={c.saldoTotal(lista) !== 0} x={x} />}
 
       <div className="grade">
@@ -95,6 +99,8 @@ export default async function Inicio({ searchParams }: { searchParams: Busca }) 
             <span className="variacao">{resumo.entradas > 0 ? t('{parte} do que entrou', { parte: porcento(sobra / resumo.entradas) }) : t('Sem entradas no período')}</span>
           </section>
         </div>
+
+        {!novato && !passou && <LimiteDoMes usuarioId={u.id} hoje={agora} x={x} />}
 
         {!novato && <>
         <Grafico

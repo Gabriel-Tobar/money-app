@@ -1,26 +1,35 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { escolhas } from '@/banco/aparelhos';
 import { rodar, todos, transacao, um } from '@/banco/conexao';
 import * as consultas from '@/banco/consultas';
 import { criarRecorrencia, inserir, inserirParcelado, pagoEm, type NovoLancamento, type Origem } from '@/banco/lancar';
 import type { Lancamento } from '@/banco/tipos';
+import { avisar } from '@/lib/avisar';
 import {
   centavos, dia, ErroDeCampo, inteiro, opcao, origem, pertence, referencia, referenciaOpcional, tentar, texto, textoOpcional, type Resultado,
 } from '@/lib/campos';
-import { diaValido, hoje, mesValido } from '@/lib/datas';
+import { diaValido, hoje, mesDe, mesValido } from '@/lib/datas';
+import { dividir } from '@/lib/dinheiro';
 import { salvar } from '@/lib/gravar';
 import { faturaDaCompra } from '@/lib/fatura';
 import type { Chave } from '@/lib/idioma';
 import { decodificar, lerExtrato } from '@/lib/importar';
 import { adivinharCategoria, normalizar } from '@/lib/interpretar';
+import { avisoDoGasto } from '@/lib/notificacoes';
+import { textos } from '@/lib/preferencias';
 import { exigirUsuario } from '@/lib/sessao';
 
 const atualizar = () => revalidatePath('/', 'layout');
+type Gasto = { descricao: string; valor: number };
 
 export async function salvarLancamento(fd: FormData): Promise<Resultado> {
   const u = await exigirUsuario();
-  return salvar(() => {
+  // O gasto novo deste mês, para dizer quanto ainda dá para gastar.
+  const deste: { gasto?: Gasto } = {};
+  const r = await salvar(() => {
+    delete deste.gasto;
     const agora = hoje();
     const id = Number(fd.get('id')) || null;
     const atual = id ? um<Lancamento>("SELECT * FROM lancamentos WHERE id = ? AND usuario_id = ? AND tipo <> 'fatura'", id, u.id) : undefined;
@@ -91,9 +100,24 @@ export async function salvarLancamento(fd: FormData): Promise<Resultado> {
         tipo, descricao: novo.descricao, valor, categoriaId: novo.categoriaId, origem: novo.origem, frequencia: repete, inicio: data, fim: null,
       }, agora, pago);
     }
+    if (tipo === 'saida' && mesDe(data) === mesDe(agora)) {
+      deste.gasto = { descricao: novo.descricao, valor: repete === 'parcelado' ? dividir(valor, Number(fd.get('parcelas')))[0] : valor };
+    }
     atualizar();
     return { ok: true, mensagem: tipo === 'entrada' ? 'Entrada registrada.' : 'Gasto registrado.' };
   });
+  return r.ok && deste.gasto ? contarComoFicou(u.id, deste.gasto) : r;
+}
+
+/** Depois do gasto: a notificação para quem ligou, e o aviso na tela com quanto sobrou. */
+async function contarComoFicou(usuarioId: number, gasto: Gasto): Promise<Resultado> {
+  const agora = hoje();
+  if (escolhas(usuarioId).gastos) avisar(usuarioId, (x) => avisoDoGasto(x, usuarioId, gasto, agora));
+  const s = consultas.situacao(usuarioId, agora);
+  if (!s) return { ok: true, mensagem: 'Gasto registrado.' };
+  if (s.estado === 'vermelho') return { ok: true, mensagem: 'Gasto registrado. Você está no vermelho.' };
+  if (s.resta <= 0) return { ok: true, mensagem: 'Gasto registrado. O limite do mês já está todo comprometido.' };
+  return { ok: true, mensagem: 'Gasto registrado. Ainda pode gastar {valor} este mês.', troca: { valor: (await textos()).formatar(s.resta) } };
 }
 
 export async function marcarPago(id: number, pago: boolean): Promise<Resultado> {

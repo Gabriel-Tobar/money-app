@@ -1,6 +1,7 @@
-import { diasEntre, fimDoMes, inicioDoMes, listaDeMeses, somarDias, somarMes } from '../lib/datas.ts';
+import { diasEntre, fimDoMes, inicioDoMes, listaDeMeses, mesDe, somarDias, somarMes } from '../lib/datas.ts';
 import { datasDaFatura, estadoDaFatura } from '../lib/fatura.ts';
 import { normalizar } from '../lib/interpretar.ts';
+import { situacaoDoMes, type SituacaoDoMes } from '../lib/mes.ts';
 import { todos, um, type Param } from './conexao.ts';
 import type { Cartao, Categoria, Conta, Fatura, Lancamento, Meta, Orcamento, Recorrencia, TotalDoMes, TotalPorCategoria } from './tipos.ts';
 
@@ -235,3 +236,23 @@ export const mesAnterior = (mes: string) => somarMes(mes, -1);
 
 export const quantosLancamentos = (usuarioId: number) =>
   um<{ n: number }>('SELECT COUNT(*) AS n FROM lancamentos WHERE usuario_id = ?', usuarioId)!.n;
+
+export const limiteDoMes = (usuarioId: number) =>
+  um<{ limite: number | null }>('SELECT limite_mensal AS limite FROM usuarios WHERE id = ?', usuarioId)?.limite ?? null;
+
+/** Como o mês está em relação ao limite. null: a pessoa ainda não escolheu um. */
+export function situacao(usuarioId: number, hoje: string): SituacaoDoMes | null {
+  const limite = limiteDoMes(usuarioId);
+  if (!limite) return null;
+  const { saidas, aPagar } = resumo(usuarioId, inicioDoMes(mesDe(hoje)), fimDoMes(mesDe(hoje)), hoje);
+  return situacaoDoMes(limite, saidas, aPagar, hoje);
+}
+
+/** De onde saiu o último gasto lançado, para já vir escolhido no próximo. */
+export function origemPadrao(usuarioId: number): { conta: number } | { cartao: number } | null {
+  const l = um<{ conta_id: number | null; cartao_id: number | null }>(
+    `SELECT l.conta_id, l.cartao_id FROM lancamentos l LEFT JOIN contas c ON c.id = l.conta_id LEFT JOIN cartoes k ON k.id = l.cartao_id
+     WHERE l.usuario_id = ? AND l.tipo = 'saida' AND l.recorrencia_id IS NULL AND COALESCE(c.arquivada, k.arquivado) = 0 ORDER BY l.id DESC LIMIT 1`, usuarioId,
+  );
+  return l ? (l.cartao_id ? { cartao: l.cartao_id } : { conta: l.conta_id! }) : null;
+}

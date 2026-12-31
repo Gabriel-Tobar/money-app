@@ -14,6 +14,8 @@
 .acesso-caixa .marca .simbolo { width: 34px; height: 34px; }
 .acesso-caixa h1 { margin: 20px 0 18px; font-size: 25px; letter-spacing: -.02em; }
 .acesso-caixa .segmentos { margin-bottom: 20px; }
+.acesso-caixa .campo > .segmentos { margin-bottom: 0; }
+.acesso-caixa p { overflow-wrap: anywhere; }
 .acesso-caixa .botao-primario { width: 100%; min-height: 48px; font-size: 16px; margin-top: 4px; }
 .acesso-legal { margin-top: 16px; text-align: center; font-size: 13.5px; color: var(--tinta-2); }
 .acesso-legal a { color: var(--tinta); font-weight: 550; text-decoration-color: var(--linha-forte); text-underline-offset: 3px; }

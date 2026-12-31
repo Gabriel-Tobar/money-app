@@ -21,7 +21,7 @@ export const pt: Documento = {
         <p>Para usar o sistema você cria uma conta com nome, e-mail e senha. O e-mail serve para identificar você no login. A senha precisa ter pelo menos 8 caracteres.</p>
         <ul>
           <li>Você é responsável pelo que for feito com o seu acesso.</li>
-          <li>Se desconfiar que alguém descobriu sua senha, troque-a em Configurações. Isso encerra a sessão em todos os outros navegadores.</li>
+          <li>Se desconfiar que alguém descobriu sua senha, troque-a em Configurações. Isso encerra a sessão em todos os outros navegadores, desliga as notificações dos outros aparelhos e desconecta o Muse.</li>
           <li>Cada conta enxerga apenas os próprios registros. Quem divide o mesmo Money com você não vê seus dados pelo sistema.</li>
         </ul>
         <p>O Money não envia e-mails, portanto não existe recuperação automática de senha. Guarde a sua em um lugar seguro.</p>
@@ -43,6 +43,8 @@ export const pt: Documento = {
         <p>O Money não é instituição financeira nem de pagamento. Ele não guarda dinheiro, não faz transferências, não paga boletos e não se conecta à sua conta no banco.</p>
         <p>Quando você marca uma conta como paga ou registra o pagamento de uma fatura, isso é uma anotação. O pagamento de verdade precisa ser feito no seu banco.</p>
         <p>Gráficos, previsões e avisos servem para informar. Eles não são consultoria financeira, contábil, tributária ou de investimentos. Para decisões importantes, procure um profissional habilitado.</p>
+        <p>O “vermelho” é o limite que você mesmo escolhe para o mês, e não a situação da sua conta no banco. As notificações dependem do seu aparelho e do serviço do navegador e podem atrasar ou não chegar, então não conte só com elas para pagar em dia.</p>
+        <p>O Muse é um assistente da Meta, com termos próprios. Ele pode entender errado o que você pediu: confira no Money o que ele anotou.</p>
       </>,
     },
     {

@@ -135,4 +135,45 @@ export const MIGRACOES: string[] = [
   ) STRICT;
   CREATE INDEX metas_movimentos_meta ON metas_movimentos(meta_id);
   `,
+  `
+  -- Limite do mês: chegar nele é estar no vermelho. Vazio = a pessoa ainda não escolheu.
+  ALTER TABLE usuarios ADD COLUMN limite_mensal INTEGER CHECK (limite_mensal > 0);
+  ALTER TABLE usuarios ADD COLUMN avisar_gastos INTEGER NOT NULL DEFAULT 1;
+  ALTER TABLE usuarios ADD COLUMN avisar_contas INTEGER NOT NULL DEFAULT 1;
+  ALTER TABLE usuarios ADD COLUMN avisar_resumo INTEGER NOT NULL DEFAULT 1;
+
+  -- Celulares e computadores que recebem notificação. O endereço é o que o navegador entrega; as chaves cifram o que vai para ele.
+  CREATE TABLE aparelhos (
+    id INTEGER PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    endereco TEXT NOT NULL UNIQUE,
+    chave TEXT NOT NULL,
+    segredo TEXT NOT NULL,
+    idioma TEXT NOT NULL CHECK (idioma IN ('pt','es','en')),
+    criado_em TEXT NOT NULL DEFAULT (datetime('now'))
+  ) STRICT;
+  CREATE INDEX aparelhos_usuario ON aparelhos(usuario_id);
+
+  -- Assistentes ligados à conta, como o Muse. Dos códigos de acesso fica só o resumo.
+  CREATE TABLE conexoes (
+    id INTEGER PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    nome TEXT NOT NULL,
+    anotar INTEGER NOT NULL,
+    convite TEXT NOT NULL UNIQUE,
+    cliente TEXT NOT NULL,
+    acesso TEXT NOT NULL UNIQUE,
+    acesso_ate INTEGER NOT NULL,
+    renovacao TEXT NOT NULL UNIQUE,
+    renovacao_ate INTEGER NOT NULL,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now'))
+  ) STRICT;
+  CREATE INDEX conexoes_usuario ON conexoes(usuario_id);
+
+  -- Chaves deste Money, criadas no primeiro uso.
+  CREATE TABLE chaves (
+    nome TEXT PRIMARY KEY,
+    valor TEXT NOT NULL
+  ) STRICT;
+  `,
 ];

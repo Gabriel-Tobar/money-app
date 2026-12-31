@@ -196,6 +196,28 @@ a.barra-item:hover > span:nth-child(2) { text-decoration: underline; text-underl
 details.mais > summary { cursor: pointer; color: var(--verde); font-weight: 550; font-size: 14px; width: fit-content; }
 details.mais[open] > summary { margin-bottom: 10px; }
 
+/* Limite do mês */
+.limite-numeros { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 20px; margin-bottom: 12px; }
+.limite-numeros .valor { font-size: 34px; line-height: 1.15; }
+.limite-numeros > small { font-size: 14px; color: var(--tinta-2); }
+.limite-estado { flex: none; display: flex; align-items: center; gap: 4px; margin: -6px -8px -6px 0; }
+.limite-convite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.limite-convite > div { flex: 1 1 320px; }
+.limite-convite h2 { margin-bottom: 4px; font-size: 16px; }
+.limite-convite p { color: var(--tinta-2); }
+
+/* Notificações e Muse */
+.convite { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.convite > svg { flex: none; color: var(--verde); }
+.convite > p { flex: 1; }
+.passos-curtos { display: grid; gap: 12px; counter-reset: passo; }
+.passos-curtos > li { position: relative; padding-left: 34px; counter-increment: passo; }
+.passos-curtos > li::before { content: counter(passo); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 23px; height: 23px; background: var(--verde-claro); color: var(--verde-forte); font-size: 13px; font-weight: 600; }
+.passos-curtos + .dica { margin-top: 12px; }
+.conexao .linha-texto small { white-space: normal; }
+.mensagem-pronta { display: grid; justify-items: start; gap: 10px; margin-top: 8px; padding: 12px 14px; border-left: 3px solid var(--verde); background: var(--folha-2); }
+.mensagem-pronta p { font-size: 14px; color: var(--tinta-2); overflow-wrap: anywhere; }
+
 .previa { max-height: 46dvh; overflow: auto; border: 1px solid var(--linha); }
 .previa table { min-width: 640px; }
 .previa th { position: sticky; top: 0; z-index: 1; padding-top: 10px; background: var(--folha-2); }
@@ -253,6 +275,9 @@ details.mais[open] > summary { margin-bottom: 10px; }
   .saldo dd { font-size: 14.5px; }
   .navega-mes { flex: 1; justify-content: space-between; }
   .topo-acoes { width: 100%; }
+  .convite { flex-wrap: wrap; }
+  .convite > p { flex-basis: calc(100% - 100px); }
+  .convite > .botao { order: 1; flex: 1 1 100%; }
   .filtros .selecao { flex: 1 1 140px; }
   .topo-acoes > .segmentos { flex: 1 1 100%; }
   .segmentos.periodo > :not(.flutuante) { padding: 0 8px; }

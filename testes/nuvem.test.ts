@@ -11,6 +11,7 @@ process.env.VERCEL = '1';
 process.env.MONEY_DB = path.join(pasta, 'local.db');
 const { banco, rodar, transacao, trocarBanco, um } = await import('../src/banco/conexao.ts');
 const { CONFIANCA, criarGuardiao } = await import('../src/banco/guardiao.ts');
+const { MIGRACOES } = await import('../src/banco/esquema.ts');
 const { criarUsuario, lotado, MAXIMO_DE_CONTAS } = await import('../src/banco/usuarios.ts');
 after(() => { banco().close(); rmSync(pasta, { recursive: true, force: true }); });
 beforeEach(() => trocarBanco(null));
@@ -215,4 +216,28 @@ test('na nuvem, o número de contas tem limite', async () => {
   const g = criarGuardiao(deposito());
   await g.gravar(() => { for (let i = 0; i < MAXIMO_DE_CONTAS; i++) { assert.equal(lotado(), false); criarUsuario(`p${i}`, `p${i}@exemplo.com`, 'x'); } });
   assert.equal(lotado(), true);
+});
+
+test('banco guardado pela versão anterior do Money é atualizado sem perder nada', async () => {
+  const d = deposito();
+  const arquivo = path.join(pasta, 'versao-1.db');
+  const antigo = new DatabaseSync(arquivo);
+  antigo.exec(MIGRACOES[0]);
+  antigo.exec("PRAGMA user_version = 1; INSERT INTO usuarios (nome, email, senha, termos_aceitos_em) VALUES ('ana', 'ana@exemplo.com', 'x', '2026-12-30')");
+  antigo.close();
+  Object.assign(d, { bytes: new Uint8Array(readFileSync(arquivo)), n: 1 });
+
+  const [g, outro] = [criarGuardiao(d), criarGuardiao(d)];
+  await g.preparar();
+  assert.equal(um<{ limite_mensal: null }>('SELECT limite_mensal FROM usuarios')!.limite_mensal, null);
+  await g.preparar(0, 0);
+  assert.equal(d.gravacoes, 0, 'só ler não grava');
+  await g.gravar(() => rodar('UPDATE usuarios SET limite_mensal = 50000'));
+  assert.equal(d.gravacoes, 1);
+
+  // A versão antiga ainda no ar por um instante, durante a publicação, salva por cima sem desfazer o formato.
+  outroServidor(d, "INSERT INTO usuarios (nome, email, senha, termos_aceitos_em) VALUES ('bia', 'bia@exemplo.com', 'x', '2026-12-31')");
+  await outro.preparar();
+  assert.equal(nomes(), 'ana,bia');
+  assert.equal(um<{ limite_mensal: number }>("SELECT limite_mensal FROM usuarios WHERE nome = 'ana'")!.limite_mensal, 50000);
 });

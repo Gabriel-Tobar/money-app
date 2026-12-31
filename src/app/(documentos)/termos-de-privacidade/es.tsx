@@ -15,9 +15,11 @@ export const es: Documento = {
           <tbody>
             <tr><td>Nombre y correo</td><td>Identificarte al entrar y en el panel.</td></tr>
             <tr><td>Contraseña</td><td>Proteger el acceso. Solo se guarda una versión cifrada, que no permite leer la original.</td></tr>
-            <tr><td>Movimientos, cuentas, tarjetas, presupuestos y metas</td><td>Calcular saldos, facturas, gráficos e informes.</td></tr>
+            <tr><td>Movimientos, cuentas, tarjetas, presupuestos, límite del mes y metas</td><td>Calcular saldos, facturas, gráficos, informes y cuánto queda para gastar.</td></tr>
             <tr><td>Fecha en que aceptaste los términos</td><td>Registrar tu consentimiento.</td></tr>
             <tr><td>Sesiones abiertas</td><td>Mantenerte conectado hasta 30 días en cada navegador.</td></tr>
+            <tr><td>Dispositivos con notificaciones activadas</td><td>Saber adónde enviar los avisos, solo si tú las activas.</td></tr>
+            <tr><td>Asistentes conectados, como Muse</td><td>Reconocer al asistente que autorizaste y lo que puede hacer.</td></tr>
           </tbody>
         </table></div>
       </>,
@@ -50,10 +52,12 @@ export const es: Documento = {
     },
     {
       id: 'compartilhamento', titulo: 'Con quién se comparte',
-      resumo: 'con nadie, aparte del alojamiento del sitio.',
+      resumo: 'con nadie, aparte del alojamiento del sitio y de lo que tú mismo actives: notificaciones y Muse.',
       texto: <>
-        <p>Money no vende, no alquila y no envía tus datos a terceros. No hay anuncios, herramientas de rastreo ni análisis de comportamiento.</p>
+        <p>Money no vende, no alquila y no envía tus datos a terceros por su cuenta. No hay anuncios, herramientas de rastreo ni análisis de comportamiento.</p>
         <p>Cuando usas el sitio, Vercel guarda el archivo y procesa los accesos, solo para que el sistema funcione. Con Money instalado en una computadora, ni siquiera eso ocurre.</p>
+        <p><strong>Notificaciones:</strong> si las activas, los avisos pasan por el servicio de tu navegador, que es de Google, Apple, Mozilla o Microsoft. El contenido va cifrado y solo tu dispositivo puede leerlo. Puedes desactivarlas en Ajustes.</p>
+        <p><strong>Muse:</strong> si conectas el asistente de Meta, él consulta Money para responder en la conversación. Los gastos, cuentas, tarjetas y límites que consulte llegan a Meta y siguen las reglas de privacidad de ella. Tú eliges si solo ve o también anota. Al desconectarlo en Ajustes pierde el acceso al instante, pero lo que ya se dijo en la conversación sigue allí.</p>
         <p>Tus datos también salen del sistema cuando tú mismo exportas un archivo. A partir de ahí, cuidar ese archivo depende de ti.</p>
       </>,
     },
@@ -72,10 +76,11 @@ export const es: Documento = {
     },
     {
       id: 'cookies', titulo: 'Cookies y almacenamiento en el navegador',
-      resumo: 'una cookie para la sesión y dos para recordar el tema y el idioma.',
+      resumo: 'una cookie para la sesión y otras para recordar tus elecciones en este navegador.',
       texto: <>
         <p>Money usa una cookie llamada <strong>money_sessao</strong>, necesaria para saber que entraste. Desaparece cuando sales o cuando vence.</p>
         <p>Si cambias el tema o el idioma en Ajustes, la elección queda en las cookies <strong>money_tema</strong> y <strong>money_idioma</strong> hasta un año. Solo guardan esa preferencia y nada sobre tu dinero.</p>
+        <p>Si activas las notificaciones, la cookie <strong>money_aparelho</strong> recuerda hasta un año cuál de tus dispositivos es este, para desactivar solo ese. El navegador también anota si descartaste la invitación para activarlas.</p>
         <p>En el sitio, la cookie <strong>money_gravou</strong> guarda durante un minuto y medio el número de tu último guardado, para que la página siguiente ya muestre la novedad.</p>
         <p>Mientras creas la cuenta, el nombre y el correo se guardan temporalmente en la pestaña del navegador. Así puedes abrir estos términos y volver sin escribirlos otra vez. La contraseña no entra en ese borrador, que se borra al crear la cuenta o cerrar la pestaña.</p>
         <p>El navegador también anota que ya viste la animación de apertura, para que aparezca solo en la primera visita.</p>
@@ -107,13 +112,14 @@ export const es: Documento = {
     {
       id: 'mudancas', titulo: 'Cambios en este texto',
       resumo: 'si cambia el tratamiento de los datos, este texto cambia antes.',
-      texto: <p>La fecha de vigencia está al inicio de la página. Si algún día Money empieza a enviar tus datos a alguien más, tendrá que estar descrito aquí y depender de tu consentimiento.</p>,
+      texto: <p>La fecha de vigencia está al inicio de la página. Si algún día Money empieza a enviar tus datos a alguien más, aparte de lo que está aquí, tendrá que describirse antes y depender de tu consentimiento.</p>,
     },
     {
       id: 'perguntas', titulo: 'Preguntas frecuentes',
       texto: <Perguntas itens={[
         ['¿Alguien puede ver mis gastos?', 'En el sistema, solo quien entra con tu correo y contraseña. Quien administra la instalación tiene acceso al archivo de la base de datos.'],
         ['¿Money accede a mi cuenta del banco?', 'No. Escribes los movimientos o importas un extracto que descargaste del banco.'],
+        ['¿Muse ve todo lo que tengo en Money?', 'Solo si lo conectas. Ve movimientos, cuentas, tarjetas, vencimientos y el límite del mes. La contraseña, el correo y las metas no se envían.'],
         ['¿Qué pasa con el extracto que importo?', 'El archivo se lee en el momento y se descarta. Solo quedan los movimientos que confirmes.'],
         ['¿Puedo usarlo sin internet?', 'Instalado en una computadora, sí. Por el sitio, hay que estar conectado.'],
       ]} />,

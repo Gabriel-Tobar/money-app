@@ -17,10 +17,10 @@ const p2 = (n: number) => String(n).padStart(2, '0');
 const emUtc = (dia: string) => new Date(`${dia}T00:00:00Z`);
 const deUtc = (d: Date) => d.toISOString().slice(0, 10);
 
-export function hoje(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
-}
+const daquiDe = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+export const hoje = () => daquiDe(new Date());
+/** O dia, aqui, de uma hora guardada pelo banco, que usa UTC. */
+export const diaDaHora = (utc: string) => daquiDe(new Date(`${utc.replace(' ', 'T')}Z`));
 
 export const mesDe = (dia: string) => dia.slice(0, 7);
 export const diaDoMes = (dia: string) => Number(dia.slice(8, 10));

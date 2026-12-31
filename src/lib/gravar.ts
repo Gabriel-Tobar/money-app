@@ -14,6 +14,14 @@ export async function prepararBanco() {
   await guardiao.preparar(minimo < 2 ** 32 ? minimo : 0);
 }
 
+/** Confere a cópia de novo, mesmo recente. Para quem não é uma página, como o Muse: não há cookie que diga o que ele acabou de salvar. */
+export async function prepararBancoAgora() {
+  if (NUVEM) await guardiao.preparar(0, 0);
+}
+
+/** Gravação que não vem de uma página: do Muse, da tarefa do dia ou depois da resposta. */
+export const gravarSemPagina = async <T>(fn: () => T | Promise<T>): Promise<T> => (NUVEM ? guardiao.gravar(fn) : fn());
+
 /** Tudo que altera o banco passa por aqui. Não chame uma gravação dentro de outra. */
 export async function gravar<T>(fn: () => T | Promise<T>): Promise<T> {
   if (!NUVEM) return fn();

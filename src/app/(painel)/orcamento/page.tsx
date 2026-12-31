@@ -1,6 +1,7 @@
 import * as c from '@/banco/consultas';
 import { DefinirLimite } from '@/componentes/orcamento';
 import { Selo } from '@/componentes/icone';
+import { LimiteDoMes } from '@/componentes/limite';
 import { Etiqueta, Folha, Medidor, NavegaMes, Topo, Vazio } from '@/componentes/pagina';
 import { diaDoMes, fimDoMes, hoje, inicioDoMes, mesDe, quantosDias, somarMes } from '@/lib/datas';
 import { lerMes, type Busca } from '@/lib/painel';
@@ -22,6 +23,8 @@ export default async function Orcamento({ searchParams }: { searchParams: Busca 
   const previsto = lista.reduce((s, o) => s + o.previsto, 0);
   const resta = limite - gasto - previsto;
   const dias = quantosDias(mes) - diaDoMes(agora) + 1;
+  // Com o limite do mês logo acima, o que vem depois precisa dizer que é por categoria.
+  const comLimiteDoMes = mes === mesDe(agora) && c.limiteDoMes(u.id) !== null;
 
   // Média dos três meses anteriores, para sugerir um limite realista.
   const base = c.porCategoria(u.id, inicioDoMes(somarMes(mesDe(agora), -3)), fimDoMes(somarMes(mesDe(agora), -1)), agora);
@@ -33,11 +36,12 @@ export default async function Orcamento({ searchParams }: { searchParams: Busca 
   return (
     <>
       <Topo titulo={t('Orçamento')}><NavegaMes mes={mes} caminho="/orcamento" x={x} />{livres.length > 0 && <DefinirLimite categorias={livres} medias={medias} />}</Topo>
+      {mes === mesDe(agora) && <div className="grade" style={{ marginBottom: 16 }}><LimiteDoMes usuarioId={u.id} hoje={agora} x={x} /></div>}
       {lista.length === 0 ? (
-        <section className="folha"><Vazio centro titulo={t('Nenhum limite definido')}><p>{t('Escolha uma categoria e quanto quer gastar nela por mês. O Money mostra quanto falta antes de passar do ponto.')}</p></Vazio></section>
+        <section className="folha"><Vazio centro titulo={comLimiteDoMes ? t('Nenhum limite por categoria') : t('Nenhum limite definido')}><p>{t('Escolha uma categoria e quanto quer gastar nela por mês. O Money mostra quanto falta antes de passar do ponto.')}</p></Vazio></section>
       ) : (
         <div className="grade">
-          <Folha className="c12">
+          <Folha className="c12" titulo={comLimiteDoMes ? t('Limites por categoria') : undefined}>
             <div className="par" style={{ flexWrap: 'wrap', marginBottom: 12 }}>
               <div className="numero">
                 <h2>{resta >= 0 ? t('Ainda pode gastar') : t('Passou do limite em')}</h2>

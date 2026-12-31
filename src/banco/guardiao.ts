@@ -52,11 +52,15 @@ export function criarGuardiao(deposito: Deposito) {
     conferido = quando;
   }
 
-  /** `minimo`: número da última gravação de quem está pedindo. Uma cópia anterior a ela não serve. */
-  async function preparar(minimo = 0) {
+  /**
+   * `minimo`: número da última gravação de quem está pedindo. Uma cópia anterior a ela não serve.
+   * `confianca` zero confere de novo, para quem não tem como dizer esse número.
+   */
+  async function preparar(minimo = 0, confianca = CONFIANCA) {
+    const desde = Date.now() - confianca;
     const serve = () => conferido > 0 && numero >= minimo;
-    const fresco = () => serve() && conferido >= Date.now() - CONFIANCA;
-    if (fresco() || (serve() && gravando)) return;
+    const fresco = () => serve() && conferido >= desde;
+    if (fresco() || (serve() && gravando && confianca > 0)) return;
     await naVez(async () => { if (!fresco()) receber(await buscar(Math.max(numero, minimo))); });
   }
 

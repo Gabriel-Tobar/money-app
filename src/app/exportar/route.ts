@@ -19,7 +19,7 @@ export async function GET(pedido: Request) {
     const tudo = {
       exportado_em: new Date().toISOString(),
       observacao: 'Valores em centavos. Datas em AAAA-MM-DD.',
-      perfil: { nome: u.nome, email: u.email, criado_em: u.criado_em },
+      perfil: { nome: u.nome, email: u.email, criado_em: u.criado_em, limite_mensal: consultas.limiteDoMes(u.id) },
       contas: tabela('contas'), cartoes: tabela('cartoes'), categorias: tabela('categorias'), recorrencias: tabela('recorrencias'),
       lancamentos: tabela('lancamentos'), orcamentos: tabela('orcamentos'), metas: tabela('metas'), metas_movimentos: consultas.movimentosDasMetas(u.id),
     };

@@ -21,7 +21,7 @@ export const es: Documento = {
         <p>Para usar el sistema creas una cuenta con nombre, correo y contraseña. El correo sirve para identificarte al entrar. La contraseña debe tener al menos 8 caracteres.</p>
         <ul>
           <li>Eres responsable de lo que se haga con tu acceso.</li>
-          <li>Si sospechas que alguien descubrió tu contraseña, cámbiala en Ajustes. Eso cierra la sesión en todos los demás navegadores.</li>
+          <li>Si sospechas que alguien descubrió tu contraseña, cámbiala en Ajustes. Eso cierra la sesión en todos los demás navegadores, desactiva las notificaciones de los otros dispositivos y desconecta Muse.</li>
           <li>Cada cuenta ve solo sus propios registros. Quien comparte el mismo Money contigo no ve tus datos en el sistema.</li>
         </ul>
         <p>Money no envía correos, así que no existe recuperación automática de contraseña. Guarda la tuya en un lugar seguro.</p>
@@ -43,6 +43,8 @@ export const es: Documento = {
         <p>Money no es una institución financiera ni de pago. No guarda dinero, no hace transferencias, no paga facturas y no se conecta a tu cuenta del banco.</p>
         <p>Cuando marcas algo como pagado o registras el pago de una factura, eso es una anotación. El pago de verdad debe hacerse en tu banco.</p>
         <p>Los gráficos, las previsiones y los avisos sirven para informar. No son asesoría financiera, contable, tributaria ni de inversiones. Para decisiones importantes, consulta a un profesional habilitado.</p>
+        <p>Los “números rojos” son el límite que tú mismo eliges para el mes, no la situación de tu cuenta en el banco. Las notificaciones dependen de tu dispositivo y del servicio del navegador y pueden tardar o no llegar, así que no cuentes solo con ellas para pagar a tiempo.</p>
+        <p>Muse es un asistente de Meta, con términos propios. Puede entender mal lo que pediste: revisa en Money lo que anotó.</p>
       </>,
     },
     {

@@ -25,6 +25,7 @@ const u = criarUsuario('Marina Duarte', EMAIL, await embaralharSenha(SENHA));
 const cat = (nome: string) => um<{ id: number }>('SELECT id FROM categorias WHERE usuario_id = ? AND nome = ?', u, nome)!.id;
 
 transacao(() => {
+  rodar('UPDATE usuarios SET limite_mensal = 480000 WHERE id = ?', u);
   const conta = um<{ id: number }>('SELECT id FROM contas WHERE usuario_id = ?', u)!.id;
   rodar("UPDATE contas SET nome = 'Banco do dia a dia', saldo_inicial = 184000 WHERE id = ?", conta);
   const reserva = rodar("INSERT INTO contas (usuario_id, nome, tipo, saldo_inicial, cor) VALUES (?, 'Poupança', 'poupanca', 620000, '#00b894')", u).id;

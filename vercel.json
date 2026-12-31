@@ -1,5 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": ["gru1"]
+  "regions": ["gru1"],
+  "functions": {
+    "src/app/notificacoes/dia/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "notificacoes-do-dia": {
+      "schedule": "0 9 * * *",
+      "timezone": "America/Sao_Paulo",
+      "function": "notificacoes/dia"
+    }
+  }
 }

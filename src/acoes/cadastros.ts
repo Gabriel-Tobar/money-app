@@ -175,6 +175,23 @@ export async function apagarOrcamento(id: number): Promise<Resultado> {
   });
 }
 
+/** Limite do mês inteiro. Chegar nele é estar no vermelho. */
+export async function salvarLimiteDoMes(fd: FormData): Promise<Resultado> {
+  const u = await exigirUsuario();
+  return salvar(() => {
+    rodar('UPDATE usuarios SET limite_mensal = ? WHERE id = ?', centavos(fd, 'valor', { faltou: 'Informe o limite do mês.' }), u.id);
+    return pronto('Limite do mês salvo.');
+  });
+}
+
+export async function tirarLimiteDoMes(): Promise<Resultado> {
+  const u = await exigirUsuario();
+  return salvar(() => {
+    rodar('UPDATE usuarios SET limite_mensal = NULL WHERE id = ?', u.id);
+    return pronto('Limite do mês removido.');
+  });
+}
+
 // ── Metas ──────────────────────────────────────────────────────────
 
 export async function salvarMeta(fd: FormData): Promise<Resultado> {

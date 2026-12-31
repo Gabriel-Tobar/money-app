@@ -17,7 +17,7 @@ export function Artigo({ titulo, documento, proximo, x: { t, idioma } }: { titul
           <div>
             <h1>{titulo}</h1>
             <p className="chamada">{chamada}</p>
-            <p className="ficha"><span>{t('Em vigor desde 30 de dezembro de 2026')}</span><span>{t('{n} minutos de leitura', { n: minutos })}</span></p>
+            <p className="ficha"><span>{t('Em vigor desde 31 de dezembro de 2026')}</span><span>{t('{n} minutos de leitura', { n: minutos })}</span></p>
             {idioma !== 'pt' && <p className="ficha">{t('Esta é uma tradução. Se houver diferença, vale o texto em português.')}</p>}
           </div>
         </header>
